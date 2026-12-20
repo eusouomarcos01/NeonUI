@@ -81,11 +81,11 @@
 
 local CONFIG = {
     -- Título exibido no cabeçalho do dashboard.
-    Title = "titlemodify",
+    Title = "Cyber Scripters",
     -- Subtítulo técnico exibido abaixo do título (decoração HUD).
-    Subtitle = "NEON UI FRAMEWORK // PAINEL DE CONTROLE",
+    Subtitle = "NEON UI  // By M_Devr",
     -- Versão exibida em microtextos decorativos.
-    Version = "2.6.0",
+    Version = "BETA",
     -- Tema inicial: "Cyber Neon", "Arctic Blue" ou "Crimson Cyber".
     Theme = "Cyber Neon",
 
@@ -93,7 +93,7 @@ local CONFIG = {
     -- TELA DE CARREGAMENTO (seção 8)
     ----------------------------------------------------------------------------
     Loading = {
-        Enabled = true,              -- false = pula o loading e abre o dashboard
+        Enabled = false,              -- false = pula o loading e abre o dashboard
         MinimumDuration = 5,         -- duração mínima total (segundos)
         MaximumDuration = 12,        -- duração máxima total (segundos)
         ShowPercentage = true,       -- mostra "72%" ao lado da barra
@@ -173,11 +173,11 @@ local CONFIG = {
     --        ou uma imagem: "rbxassetid://123456"
     -- Build: nome do construtor registrado em Builders (seção 12)
     Tabs = {
-        { Id = "Tab1", Name = "Tab1", Icon = "dashboard",  Build = "Dashboard"  },
-        { Id = "Tab2", Name = "Tab2", Icon = "components", Build = "Components" },
-        { Id = "Tab3", Name = "Tab3", Icon = "typography", Build = "Typography" },
-        { Id = "Tab4", Name = "Tab4", Icon = "slides",     Build = "Slides"     },
-        { Id = "Tab5", Name = "Tab5", Icon = "settings",   Build = "Settings"   },
+        { Id = "Tab1", Name = "Home", Icon = "dashboard",  Build = "Dashboard"  },
+        { Id = "Tab2", Name = "Hitbox", Icon = "components", Build = "Components" },
+        { Id = "Tab3", Name = "Protection", Icon = "typography", Build = "Typography" },
+        { Id = "Tab4", Name = "More", Icon = "slides",     Build = "Slides"     },
+        { Id = "Tab5", Name = "Config", Icon = "settings",   Build = "Settings"   },
     },
 
     ----------------------------------------------------------------------------
