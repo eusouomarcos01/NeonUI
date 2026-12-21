@@ -1,6 +1,6 @@
 --[[
 ================================================================================
-  NEON UI FRAMEWORK  ::  Advanced Futuristic Neon Interface  ::  v2.6.0
+  NEON UI FRAMEWORK  ::  Advanced Futuristic Neon Interface  ::  v2.8.0
 ================================================================================
   Arquivo único (LocalScript) — Roblox / Luau
   Tema padrão: Cyber Neon  |  Título padrão: titlemodify
@@ -12,6 +12,15 @@
   2. Pressione Play. A tela de carregamento aparece e depois o dashboard.
   3. Para personalizar, edite apenas a seção 1 (CONFIG) e, se quiser, os temas
      da seção 4 (THEME SYSTEM). Todo o resto se adapta automaticamente.
+  4. O painel NUNCA cobre a tela toda: fica centralizado com margens visíveis e
+     fundo de vidro translúcido (o mundo do jogo aparece atrás). Para MOVER o
+     painel, arraste-o pelo CABEÇALHO (título/linha decorativa) — funciona com
+     mouse e toque, e o painel fica sempre dentro da tela. Enquanto o painel
+     está aberto, cliques/toques fora dele ficam bloqueados (o personagem e a
+     câmera não se movem); ao minimizar, o jogo volta a responder. Para
+     MINIMIZAR, use o botão no cabeçalho (ao lado da busca); um botão flutuante
+     "RESTAURAR PAINEL" aparece no canto superior direito. Via código:
+     NeonUI.Minimize(), NeonUI.Restore(), NeonUI.ToggleMinimize(), NeonUI.IsMinimized().
 
   ORGANIZAÇÃO DO ARQUIVO (17 seções)
   ----------------------------------
@@ -81,11 +90,11 @@
 
 local CONFIG = {
     -- Título exibido no cabeçalho do dashboard.
-    Title = "Cyber Scripters",
+    Title = "Nebul4 - Aura slao battle",
     -- Subtítulo técnico exibido abaixo do título (decoração HUD).
-    Subtitle = "NEON UI  // By M_Devr",
+    Subtitle = "Made by: M_Devr - Opencode",
     -- Versão exibida em microtextos decorativos.
-    Version = "BETA",
+    Version = "1.0.0",
     -- Tema inicial: "Cyber Neon", "Arctic Blue" ou "Crimson Cyber".
     Theme = "Cyber Neon",
 
@@ -93,21 +102,22 @@ local CONFIG = {
     -- TELA DE CARREGAMENTO (seção 8)
     ----------------------------------------------------------------------------
     Loading = {
-        Enabled = false,              -- false = pula o loading e abre o dashboard
+        Enabled = true,              -- false = pula o loading e abre o dashboard
         MinimumDuration = 5,         -- duração mínima total (segundos)
         MaximumDuration = 12,        -- duração máxima total (segundos)
         ShowPercentage = true,       -- mostra "72%" ao lado da barra
         ShowTips = true,             -- mostra a caixa de dicas rotativas
         TipInterval = 2.4,           -- tempo (s) entre trocas de dica
         HoldOnComplete = 0.9,        -- pausa (s) em "Loaded Successfully"
-        Title = "Loading...",        -- título no chip acima do painel
-        SuccessText = "Loaded Successfully", -- texto ao atingir 100%
+        Title = "Nebul4 // Loading...", -- título no chip acima do painel
+        SuccessText = "Nebul4 carregado", -- texto ao atingir 100%
         -- Dicas rotativas (adicione/remova à vontade).
         Tips = {
-            "DICA: USE OS ATALHOS PARA NAVEGAR MAIS RÁPIDO.",
-            "DICA: PERSONALIZE O TEMA NA ABA DE CONFIGURAÇÕES.",
-            "DICA: TODOS OS COMPONENTES SÃO REUTILIZÁVEIS.",
-            "DICA: ATIVE OU DESATIVE ANIMAÇÕES A QUALQUER MOMENTO.",
+            "DICA: ABA VISUAL -> ESP COM LUVA EQUIPADA E BARRA DE VIDA.",
+            "DICA: ABA COMBATE -> ANTI-RAGDOLL E ANTI-BLOCKER CONTRA SLAPS.",
+            "DICA: ABA AUTOFARM -> SELECIONE O ALVO E ATIVE O AUTOFARM.",
+            "DICA: ABA PASSES -> PASS SPY DETECTA PROMPTS DE COMPRA.",
+            "DICA: ABA CONFIG -> TEMA, GLOW E TRANSPARÊNCIA EM TEMPO REAL.",
         },
         -- Estágios da simulação de carregamento. Cada um tem duração própria.
         -- (Os nomes segue o padrão solicitado; traduza se preferir.)
@@ -140,9 +150,11 @@ local CONFIG = {
         MobileSupport = true,                 -- adapta o layout para telas pequenas
         SearchPlaceholder = "SEARCH...",      -- texto do campo de busca
         SearchHint = "Pesquisar...",          -- dica usada no retorno da busca
-        -- Larguras/limites do dashboard (em pixels, em telas largas).
-        MaxWidth = 1520,
-        MaxHeight = 920,
+        -- Limites do dashboard (em pixels). O painel NUNCA ocupa a tela toda:
+        -- fica centralizado com margens proporcionais (~86% da área útil), e
+        -- estes limites só entram em telas muito grandes (DPI baixa).
+        MaxWidth = 1320,
+        MaxHeight = 800,
         SidebarWidth = 224,                   -- largura da sidebar em modo wide
         SidebarCompactWidth = 72,             -- largura da sidebar em modo compact
         MobileBarHeight = 66,                 -- altura da barra inferior em mobile
@@ -152,7 +164,9 @@ local CONFIG = {
     -- APARÊNCIA AJUSTÁVEL (seção 15 — pode ser alterada em tempo real)
     ----------------------------------------------------------------------------
     Settings = {
-        PanelTransparency = 0.12, -- 0 = painéis opacos, 0.6 = bem translúcidos
+        -- 0 = painéis opacos, 0.8 = bem translúcidos. O padrão 0.36 deixa os
+        -- painéis de vidro com o mundo do jogo visível atrás (escurecido).
+        PanelTransparency = 0.36,
         GlowIntensity = 1.0,      -- 0 = sem brilho, 2 = brilho máximo
     },
 
@@ -160,8 +174,8 @@ local CONFIG = {
     -- MARCA / LOGO DA SIDEBAR
     ----------------------------------------------------------------------------
     Sidebar = {
-        LogoText = "GUI",     -- texto ao lado do ícone da marca
-        LogoIcon = "diamond", -- ícone procedural (veja CreateIcon na seção 7)
+        LogoText = "Nebul4",  -- texto ao lado do ícone da marca
+        LogoIcon = "pulse",   -- ícone procedural (veja CreateIcon na seção 7)
     },
 
     ----------------------------------------------------------------------------
@@ -173,17 +187,21 @@ local CONFIG = {
     --        ou uma imagem: "rbxassetid://123456"
     -- Build: nome do construtor registrado em Builders (seção 12)
     Tabs = {
-        { Id = "Tab1", Name = "Home", Icon = "dashboard",  Build = "Dashboard"  },
-        { Id = "Tab2", Name = "Hitbox", Icon = "components", Build = "Components" },
-        { Id = "Tab3", Name = "Protection", Icon = "typography", Build = "Typography" },
-        { Id = "Tab4", Name = "More", Icon = "slides",     Build = "Slides"     },
-        { Id = "Tab5", Name = "Config", Icon = "settings",   Build = "Settings"   },
+        { Id = "Info",       Name = "Info",       Icon = "dashboard",  Build = "Info"       },
+        { Id = "Visual",     Name = "Visual",     Icon = "components", Build = "Visual"     },
+        { Id = "Combate",    Name = "Combate",    Icon = "shield",     Build = "Combate"    },
+        { Id = "Utilidades", Name = "Utilidades", Icon = "settings",   Build = "Utilidades" },
+        { Id = "Farm",       Name = "AutoFarm",   Icon = "pulse",      Build = "Farm"       },
+        { Id = "Trolls",     Name = "Trolls",     Icon = "slides",     Build = "Trolls"     },
+        { Id = "Passes",     Name = "Passes",     Icon = "diamond",    Build = "Passes"     },
+        { Id = "Config",     Name = "Config",     Icon = "typography", Build = "Config"     },
     },
 
     ----------------------------------------------------------------------------
     -- NOTIFICAÇÕES (seção 14)
     ----------------------------------------------------------------------------
     Notifications = {
+        Enabled = true,       -- false desliga TODAS as notificações (Notify retorna nil)
         MaxVisible = 5,       -- máximo de notificações simultâneas
         DefaultDuration = 4,  -- duração padrão em segundos
         Width = 332,          -- largura do cartão
@@ -224,6 +242,7 @@ local FACTORY_DEFAULTS = {
     Theme = CONFIG.Theme,
     Animations = DeepCopy(CONFIG.Animations),
     Settings = DeepCopy(CONFIG.Settings),
+    Notifications = DeepCopy(CONFIG.Notifications),
 }
 
 --================================================================================
@@ -258,13 +277,17 @@ end
 --================================================================================
 -- Encaminhamentos (funções definidas em seções posteriores e usadas antes).
 local Notify                 -- seção 14
+local CloseAllNotifications  -- seção 14 (fecha notificações ativas)
 local RenderMarkdown         -- seção 13
 local CloseAllDropdowns      -- seção 7
 local UpdateLayout           -- seção 9
+local SetMinimized           -- seção 9 (minimizar / restaurar o painel)
 local RefreshLook            -- seção 15
 local SelectTab              -- seção 11
 local BuildTabView           -- seção 11
 local PlayDashboardEntrance  -- seção 9
+local ApplySetting           -- seção 15
+local RegisterSettingControl -- seção 15
 local DestroyUI              -- seção 16
 
 -- Estado geral da aplicação.
@@ -274,6 +297,8 @@ local State = {
     Loading = false,     -- true enquanto a tela de carregamento está ativa
     Ready = false,       -- true quando o dashboard já está visível
     LayoutMode = "wide", -- "wide" | "compact" | "mobile"
+    Minimized = false,   -- true quando o dashboard está minimizado
+    PanelOffset = Vector2.new(0, 0), -- deslocamento do painel (arraste pelo cabeçalho)
     Viewport = Vector2.new(1280, 720),
     ActiveTab = nil,     -- Id da aba selecionada
     LastNotificationCount = 0,
@@ -296,8 +321,8 @@ local CleanupCallbacks = {} -- funções extras chamadas em DestroyUI()
 
 -- Referências principais da interface (preenchidas nas seções 8 a 11).
 local Gui                -- ScreenGui raiz
-local RootLayer          -- Frame raiz (fundo + dashboard + loading + overlay)
-local BackgroundLayer    -- camada de fundo (gradiente, grid, partículas)
+local RootLayer          -- Frame raiz (dashboard + loading + overlay)
+local BackgroundLayer    -- efeitos internos do dashboard (brilhos, grade, partículas)
 local ParticleLayer      -- camada de partículas holográficas
 local OverlayLayer       -- camada de overlays (dropdowns)
 local NotificationLayer  -- camada de notificações (dentro do dashboard)
@@ -311,7 +336,8 @@ local Sidebar            -- barra lateral
 local SidebarTabs        -- contêiner dos botões de aba
 local ContentArea        -- área de conteúdo das abas
 local LoadingRoot        -- tela de carregamento
-local ScanLine           -- linha de varredura do dashboard
+local ScanLine           -- linha de varredura do dashboard (atrás do conteúdo)
+local InputBlocker       -- camada modal que bloqueia cliques fora do painel
 
 --================================================================================
 -- 4. THEME SYSTEM  (SISTEMA DE TEMAS)
@@ -328,6 +354,11 @@ local ScanLine           -- linha de varredura do dashboard
   3. Ajuste as 18 chaves de cor (todas obrigatórias).
   4. Use CONFIG.Theme = "Sunset Neon" ou NeonUI.SetTheme("Sunset Neon").
   O dropdown de temas da aba Configurações é gerado a partir de GetThemeNames().
+
+  ALÉM DAS 18 CHAVES OFICIAIS, o bloco abaixo deriva automaticamente chaves
+  de texto mais claras em ciano/azul neon (TextSoft, TextDim, SuccessText,
+  WarningText, ErrorText, InfoText) para garantir leitura confortável sobre
+  os painéis translúcidos — não é preciso defini-las manualmente.
 ]]
 
 -- Converte "#RRGGBB" em Color3.
@@ -411,6 +442,22 @@ local Themes = {
         Info          = Hex("#FF7A9C"),
     },
 }
+
+--[[
+  Chaves derivadas (adicionais às 18 oficiais, calculadas para cada tema):
+    TextSoft / TextDim      textos de apoio em ciano/azul neon bem legíveis
+    SuccessText / WarningText / ErrorText / InfoText
+                            versões clareadas das cores semânticas para rótulos
+  Assim nenhum texto usa cinza-azulado apagado sobre o vidro escuro.
+]]
+for _, palette in pairs(Themes) do
+    palette.TextSoft = Mix(palette.Text, palette.Primary, 0.35)
+    palette.TextDim = Mix(palette.TextSecondary, palette.Primary, 0.55)
+    palette.SuccessText = Mix(palette.Success, palette.Text, 0.30)
+    palette.WarningText = Mix(palette.Warning, palette.Text, 0.30)
+    palette.ErrorText = Mix(palette.Error, palette.Text, 0.30)
+    palette.InfoText = Mix(palette.Info, palette.Text, 0.30)
+end
 
 local CurrentThemeName = Themes[CONFIG.Theme] and CONFIG.Theme or "Cyber Neon"
 local CurrentTheme = Themes[CurrentThemeName]
@@ -648,7 +695,9 @@ end
   geometria + padding). É a forma de simular glow externo no Roblox, já que
   apenas um UIStroke é renderizado por objeto.
   Requisitos: target já deve ter Parent; funciona melhor com AnchorPoint 0.5,0.5.
-  A aura acompanha Size/Position do alvo e é destruída junto com ele.
+  A aura acompanha Size/Position/Visible do alvo e é destruída junto com ele
+  (importante: como a aura é IRMÃ do alvo, ela some junto quando o alvo é
+  ocultado — ex.: dashboard minimizado ou botão de restaurar oculto).
 ]]
 local function AttachAura(target, colorKey, padding, baseTransparency, thickness)
     local parent = target.Parent
@@ -665,6 +714,7 @@ local function AttachAura(target, colorKey, padding, baseTransparency, thickness
         AnchorPoint = ap,
         Position = target.Position + UDim2.fromOffset(padding * (2 * ap.X - 1), padding * (2 * ap.Y - 1)),
         Size = target.Size + UDim2.fromOffset(padding * 2, padding * 2),
+        Visible = target.Visible ~= false,
         ZIndex = target.ZIndex - 1,
         Parent = parent,
     })
@@ -694,10 +744,12 @@ local function AttachAura(target, colorKey, padding, baseTransparency, thickness
         aura.Position = target.Position + UDim2.fromOffset(padding * (2 * a.X - 1), padding * (2 * a.Y - 1))
         aura.Size = target.Size + UDim2.fromOffset(padding * 2, padding * 2)
         aura.ZIndex = target.ZIndex - 1
+        aura.Visible = target.Visible ~= false
     end
     Connect(target:GetPropertyChangedSignal("Size"), sync)
     Connect(target:GetPropertyChangedSignal("Position"), sync)
     Connect(target:GetPropertyChangedSignal("AnchorPoint"), sync)
+    Connect(target:GetPropertyChangedSignal("Visible"), sync)
     Connect(target.Destroying, function()
         if aura then
             aura:Destroy()
@@ -912,24 +964,30 @@ end
 --[[
   Loop ambiente: um único Heartbeat atualiza todos os efeitos contínuos.
   Cada atualizador recebe (dtEfetivo, tempoAmbiente) e pode retornar false
-  para se remover. Quando animações estão desligadas, dtEfetivo = 0
-  (os efeitos congelam, sem gastar trabalho).
+  para se remover.
+
+  OTIMIZAÇÕES (sem remover nenhum efeito):
+    • ~30 Hz: o loop acumula o tempo real e só executa a passada quando atinge
+      Ambient.Interval (1/30 s). Em telas de 60/90/120 Hz os efeitos ambientes
+      ficam visualmente iguais com metade (ou menos) do custo de propriedades.
+    • Animações desligadas: roda UMA única passada com dt = 0 para "assentar"
+      os efeitos (pulsos voltam à base) e para de trabalhar até religarem.
+    • Painel minimizado: os efeitos do dashboard estão ocultos, então a
+      passada é pulada por completo (economiza CPU/GPU).
 ]]
 local Ambient = {
     Connection = nil,
     Time = 0,
+    Accum = 0,
+    Settled = false,
+    Interval = 1 / 30,
 }
 
 local function AmbientAdd(fn)
     table.insert(AmbientUpdaters, fn)
 end
 
-local function AmbientStep(dtReal)
-    local enabled = CONFIG.Animations.Enabled
-    local speed = math.max(0.05, CONFIG.Animations.Speed or 1)
-    local dt = enabled and (dtReal * speed) or 0
-    Ambient.Time = Ambient.Time + dt
-    local time = Ambient.Time
+local function AmbientRunPass(dt, time)
     for i = #AmbientUpdaters, 1, -1 do
         local fn = AmbientUpdaters[i]
         local ok, keep = pcall(fn, dt, time)
@@ -941,6 +999,39 @@ local function AmbientStep(dtReal)
             table.remove(AmbientUpdaters, i)
         end
     end
+end
+
+local function AmbientStep(dtReal)
+    if not State.Alive then
+        return
+    end
+    -- Animações desligadas: assenta uma vez e para (sem custo por frame).
+    if not CONFIG.Animations.Enabled then
+        if Ambient.Settled then
+            return
+        end
+        Ambient.Settled = true
+        Ambient.Accum = 0
+        AmbientRunPass(0, Ambient.Time)
+        return
+    end
+    Ambient.Settled = false
+    -- Painel minimizado: efeitos ocultos, não precisa animar.
+    if State.Minimized then
+        Ambient.Accum = 0
+        return
+    end
+    -- Limite de ~30 atualizações por segundo.
+    Ambient.Accum = Ambient.Accum + dtReal
+    if Ambient.Accum < Ambient.Interval then
+        return
+    end
+    local stepDt = math.min(Ambient.Accum, 0.1)
+    Ambient.Accum = 0
+    local speed = math.max(0.05, CONFIG.Animations.Speed or 1)
+    local dt = stepDt * speed
+    Ambient.Time = Ambient.Time + dt
+    AmbientRunPass(dt, Ambient.Time)
 end
 
 local function StartAmbient()
@@ -1101,8 +1192,8 @@ end)
   CreateIcon(iconName, size, colorKey, parent?) -> Frame
   Ícones vetoriais construídos com Frames (não dependem de assets externos).
   Nomes disponíveis: dashboard, components, typography, slides, settings,
-  diamond, shield, search, chevron, check, close, plus, dot, pulse.
-  Também aceita uma imagem: CreateIcon("rbxassetid://123456", 20, "Primary").
+  diamond, shield, search, chevron, check, close, plus, dot, pulse, minimize,
+  restore. Também aceita uma imagem: CreateIcon("rbxassetid://123456", 20, "Primary").
 ]]
 local function CreateIcon(iconName, size, colorKey, parent)
     colorKey = colorKey or "Primary"
@@ -1237,6 +1328,20 @@ local function CreateIcon(iconName, size, colorKey, parent)
         dot = function()
             fill(0.5, 0.5, 0.44, 0.44, 0, 999)
         end,
+        minimize = function()
+            -- Seta para baixo + linha (minimizar para a bandeja).
+            fill(0.36, 0.38, 0.22, 0.11, 0, 99, 45)
+            fill(0.64, 0.38, 0.22, 0.11, 0, 99, -45)
+            fill(0.5, 0.72, 0.64, 0.12, 0, 99)
+        end,
+        restore = function()
+            -- Janela em contorno (restaurar painel).
+            fill(0.5, 0.20, 0.68, 0.11, 0, 99)
+            fill(0.5, 0.80, 0.68, 0.11, 0, 99)
+            fill(0.17, 0.5, 0.11, 0.68, 0, 99)
+            fill(0.83, 0.5, 0.11, 0.68, 0, 99)
+            fill(0.5, 0.5, 0.26, 0.26, 0, 2)
+        end,
     }
 
     local painter = painters[iconName] or painters.dot
@@ -1250,8 +1355,8 @@ local TEXT_STYLES = {
     H2      = { Size = 20, Font = Enum.Font.GothamBold,   Color = "Text" },
     H3      = { Size = 16, Font = Enum.Font.GothamMedium, Color = "Text" },
     Body    = { Size = 15, Font = Enum.Font.Gotham,       Color = "Text" },
-    Small   = { Size = 13, Font = Enum.Font.Gotham,       Color = "TextSecondary" },
-    Caption = { Size = 11, Font = Enum.Font.Gotham,       Color = "TextMuted" },
+    Small   = { Size = 13, Font = Enum.Font.Gotham,       Color = "TextSoft" },
+    Caption = { Size = 11, Font = Enum.Font.Gotham,       Color = "TextDim" },
     Code    = { Size = 13, Font = Enum.Font.RobotoMono,   Color = "Primary" },
 }
 
@@ -1334,7 +1439,7 @@ end
     "Plain" (padrão): apenas texto pequeno.
     "Pill": etiqueta arredondada com borda colorida (ótima para status).
     "Tag":  texto com barrinha lateral de acento.
-  Opções: Parent, Text, Color ("TextSecondary"), Variant, Dot (bool),
+  Opções: Parent, Text, Color ("TextSoft"), Variant, Dot (bool),
           DotColor, LayoutOrder, Uppercase (bool), Auto (default true p/ Plain/Pill).
 
   Exemplo:
@@ -1344,7 +1449,7 @@ end
 local function CreateLabel(opts)
     opts = opts or {}
     local variant = opts.Variant or "Plain"
-    local colorKey = opts.Color or "TextSecondary"
+    local colorKey = opts.Color or "TextSoft"
     local text = opts.Text or ""
     if opts.Uppercase then
         text = string.upper(text)
@@ -1686,7 +1791,7 @@ local function CreateCard(opts)
                 Name = "Subtitle",
                 Text = opts.Subtitle,
                 Style = "Caption",
-                Color = "TextMuted",
+                Color = "TextDim",
                 Align = "Right",
                 Wrapped = false,
                 Auto = false,
@@ -1807,7 +1912,7 @@ local function CreateSection(opts)
                 Parent = head,
                 Text = opts.Subtitle,
                 Style = "Caption",
-                Color = "TextMuted",
+                Color = "TextDim",
                 Align = "Right",
                 Wrapped = false,
                 Auto = false,
@@ -1864,8 +1969,8 @@ end
 ]]
 local BUTTON_VARIANTS = {
     Primary   = { Accent = "Primary",   Text = "Text",          HoverText = "Text",    Mix = 0.16, HoverMix = 0.30, Stroke = "Primary",   StrokeAlpha = 0.35 },
-    Secondary = { Accent = "Secondary", Text = "TextSecondary", HoverText = "Text",    Mix = 0.10, HoverMix = 0.26, Stroke = "Border",    StrokeAlpha = 0.20 },
-    Ghost     = { Accent = "Primary",   Text = "TextSecondary", HoverText = "Primary", Mix = 0.00, HoverMix = 0.18, Stroke = nil,         StrokeAlpha = 1.00 },
+    Secondary = { Accent = "Secondary", Text = "TextSoft", HoverText = "Text",    Mix = 0.10, HoverMix = 0.26, Stroke = "Border",    StrokeAlpha = 0.20 },
+    Ghost     = { Accent = "Primary",   Text = "TextSoft", HoverText = "Primary", Mix = 0.00, HoverMix = 0.18, Stroke = nil,         StrokeAlpha = 1.00 },
     Danger    = { Accent = "Error",     Text = "Text",          HoverText = "Text",    Mix = 0.16, HoverMix = 0.30, Stroke = "Error",     StrokeAlpha = 0.40 },
     Success   = { Accent = "Success",   Text = "Text",          HoverText = "Text",    Mix = 0.16, HoverMix = 0.30, Stroke = "Success",   StrokeAlpha = 0.40 },
     Outline   = { Accent = "Primary",   Text = "Primary",       HoverText = "Text",    Mix = 0.00, HoverMix = 0.12, Stroke = "Primary",   StrokeAlpha = 0.15 },
@@ -1885,7 +1990,8 @@ local function CreateButton(opts)
     local height = opts.Height or 40
     local text = opts.Text or opts.Name or "Button"
 
-    local btn = New("Frame", {
+    -- TextButton (e não Frame) porque o Roblox só emite Activated em GuiButton.
+    local btn = New("TextButton", {
         Name = opts.Name or ("Button_" .. text),
         BackgroundTransparency = 0,
         Size = opts.Size or UDim2.new(0, width, 0, height),
@@ -1893,6 +1999,9 @@ local function CreateButton(opts)
         BorderSizePixel = 0,
         Active = true,
         ClipsDescendants = false,
+        Text = "",
+        AutoButtonColor = false,
+        Selectable = false,
         ZIndex = opts.ZIndex or 2,
         Parent = opts.Parent,
     })
@@ -1990,8 +2099,8 @@ local function CreateButton(opts)
         local tickTarget = accent
         if disabled then
             bgTarget = T("Panel")
-            textTarget = T("TextMuted")
-            tickTarget = T("TextMuted")
+            textTarget = T("TextDim")
+            tickTarget = T("TextDim")
         end
         if instant or not CONFIG.Animations.Enabled then
             cancelColorTweens()
@@ -2048,18 +2157,10 @@ local function CreateButton(opts)
     end)
     applyColors(true)
 
-    -- API mínima anexada ao frame (útil para habilitar/desabilitar em runtime).
-    btn.SetEnabled = function(enabled)
-        disabled = not enabled
-        hovered = false
-        applyColors(true)
-    end
-    btn.SetText = function(newText)
-        text = newText
-        label.Text = newText
-        btn:SetAttribute("Text", newText)
-    end
-
+    -- Observação: instâncias do Roblox não aceitam campos/métodos personalizados
+    -- (btn.MinhaFuncao = ... gera erro). Por isso o botão é retornado como
+    -- GuiObject puro; para habilitar/desabilitar ou trocar o texto em runtime,
+    -- use os atributos "Text" / "Disabled" ou recrie o botão.
     return btn
 end
 
@@ -2092,7 +2193,7 @@ local function CreateProgressBar(opts)
     if hasHeader then
         trackTop = 24
         label = CreateText({
-            Parent = root, Text = opts.Label or "", Style = "Small", Color = "TextSecondary",
+            Parent = root, Text = opts.Label or "", Style = "Small", Color = "TextSoft",
             Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None,
             Size = UDim2.new(0.7, 0, 0, 20), Position = UDim2.new(0, 0, 0, 0), Name = "BarLabel",
         })
@@ -2100,7 +2201,7 @@ local function CreateProgressBar(opts)
         if opts.SubLabel then
             label.Position = UDim2.new(0, 0, 0, 0)
             local sub = CreateText({
-                Parent = root, Text = opts.SubLabel, Style = "Caption", Color = "TextMuted",
+                Parent = root, Text = opts.SubLabel, Style = "Caption", Color = "TextDim",
                 Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None,
                 Size = UDim2.new(0.7, 0, 0, 16), Position = UDim2.new(0, 0, 0, 20), Name = "BarSubLabel",
             })
@@ -2293,7 +2394,7 @@ local function CreateCircularIndicator(opts)
             Parent = wheel,
             Text = "PERCENT",
             Style = "Caption",
-            Color = "TextMuted",
+            Color = "TextDim",
             Align = "Center",
             Wrapped = false,
             Auto = false,
@@ -2311,7 +2412,7 @@ local function CreateCircularIndicator(opts)
             Parent = root,
             Text = opts.Title,
             Style = "Small",
-            Color = "TextSecondary",
+            Color = "TextSoft",
             Align = "Center",
             Wrapped = false,
             Auto = false,
@@ -2482,7 +2583,7 @@ local function CreateBarChart(opts)
             Parent = root,
             Text = tostring(caption),
             Style = "Caption",
-            Color = "TextMuted",
+            Color = "TextDim",
             Align = "Center",
             Wrapped = false,
             Auto = false,
@@ -2598,7 +2699,7 @@ local function CreateSlider(opts)
         labelText.TextYAlignment = Enum.TextYAlignment.Center
         if hasDesc then
             local desc = CreateText({
-                Parent = root, Text = opts.Description, Style = "Caption", Color = "TextMuted",
+                Parent = root, Text = opts.Description, Style = "Caption", Color = "TextDim",
                 Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None,
                 Size = UDim2.new(0.72, 0, 0, 16), Position = UDim2.new(0, 0, 0, 20), Name = "SliderDesc",
             })
@@ -2666,12 +2767,12 @@ local function CreateSlider(opts)
     -- Rótulos de mínimo/máximo (opcional), logo abaixo da trilha.
     if opts.ShowMinMax then
         CreateText({
-            Parent = root, Text = tostring(minV) .. unit, Style = "Caption", Color = "TextMuted",
+            Parent = root, Text = tostring(minV) .. unit, Style = "Caption", Color = "TextDim",
             Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None,
             Size = UDim2.new(0.4, 0, 0, 14), Position = UDim2.new(0, 4, 0, headerH + trackAreaH - 2), TextSize = 10,
         })
         CreateText({
-            Parent = root, Text = tostring(maxV) .. unit, Style = "Caption", Color = "TextMuted", Align = "Right",
+            Parent = root, Text = tostring(maxV) .. unit, Style = "Caption", Color = "TextDim", Align = "Right",
             Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None,
             Size = UDim2.new(0.4, 0, 0, 14), Position = UDim2.new(0.6, -4, 0, headerH + trackAreaH - 2), TextSize = 10,
         })
@@ -2787,11 +2888,16 @@ local function CreateToggle(opts)
     opts = opts or {}
     local hasText = opts.Text ~= nil
     local hasDesc = opts.Description ~= nil
-    local root = New("Frame", {
+    -- TextButton: precisamos do evento Activated (inexistente em Frame).
+    local root = New("TextButton", {
         Name = opts.Name or ("Toggle_" .. tostring(opts.Text or "Opcao")),
         BackgroundTransparency = 1,
         Size = opts.Size or UDim2.new(1, 0, 0, hasDesc and 46 or 40),
+        BorderSizePixel = 0,
         Active = true,
+        Text = "",
+        AutoButtonColor = false,
+        Selectable = false,
         LayoutOrder = opts.LayoutOrder or 0,
         Parent = opts.Parent,
     })
@@ -2807,7 +2913,7 @@ local function CreateToggle(opts)
         label.TextYAlignment = Enum.TextYAlignment.Center
         if hasDesc then
             local desc = CreateText({
-                Parent = root, Text = opts.Description, Style = "Caption", Color = "TextMuted",
+                Parent = root, Text = opts.Description, Style = "Caption", Color = "TextDim",
                 Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None,
                 Size = UDim2.new(1, -64, 0, 16), Position = UDim2.new(0, 0, 0, 21), Name = "ToggleDesc",
             })
@@ -2853,9 +2959,11 @@ local function CreateToggle(opts)
     local function applyColors(instant, animate)
         cancelTweens()
         local on = control.Value
+        -- Expõe o estado como atributo (útil para testes/automação e leitura externa).
+        root:SetAttribute("Value", on == true)
         local trackColor = on and T("Primary") or T("Elevated")
         local strokeColor = on and T("Primary") or T("Border")
-        local knobColor = on and T("Background") or T("TextSecondary")
+        local knobColor = on and T("Background") or T("TextSoft")
         if instant or not CONFIG.Animations.Enabled then
             switch.BackgroundColor3 = trackColor
             switchStroke.Color = strokeColor
@@ -2916,11 +3024,16 @@ end
 local function CreateCheckbox(opts)
     opts = opts or {}
     local hasDesc = opts.Description ~= nil
-    local root = New("Frame", {
+    -- TextButton: precisamos do evento Activated (inexistente em Frame).
+    local root = New("TextButton", {
         Name = opts.Name or ("Checkbox_" .. tostring(opts.Text or "Opcao")),
         BackgroundTransparency = 1,
         Size = opts.Size or UDim2.new(1, 0, 0, hasDesc and 46 or 38),
+        BorderSizePixel = 0,
         Active = true,
+        Text = "",
+        AutoButtonColor = false,
+        Selectable = false,
         LayoutOrder = opts.LayoutOrder or 0,
         Parent = opts.Parent,
     })
@@ -2960,7 +3073,7 @@ local function CreateCheckbox(opts)
         label.TextYAlignment = Enum.TextYAlignment.Center
         if hasDesc then
             local desc = CreateText({
-                Parent = root, Text = opts.Description, Style = "Caption", Color = "TextMuted",
+                Parent = root, Text = opts.Description, Style = "Caption", Color = "TextDim",
                 Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None,
                 Size = UDim2.new(1, -32, 0, 16), Position = UDim2.new(0, 32, 0, 22), Name = "CheckDesc",
             })
@@ -3064,12 +3177,16 @@ local function CreateDropdown(opts)
     local optionHeight = opts.OptionHeight or 36
     local placeholder = opts.Placeholder or "Selecione..."
 
-    local root = New("Frame", {
+    -- TextButton: precisamos do evento Activated (inexistente em Frame).
+    local root = New("TextButton", {
         Name = opts.Name or "Dropdown",
         BackgroundTransparency = 0,
         Size = opts.Size or UDim2.new(1, 0, 0, 42),
         BorderSizePixel = 0,
         Active = true,
+        Text = "",
+        AutoButtonColor = false,
+        Selectable = false,
         LayoutOrder = opts.LayoutOrder or 0,
         Parent = opts.Parent,
     })
@@ -3080,7 +3197,7 @@ local function CreateDropdown(opts)
     root:SetAttribute("NeonKind", "Dropdown")
 
     local valueLabel = CreateText({
-        Parent = root, Text = placeholder, Style = "Body", Color = "TextMuted",
+        Parent = root, Text = placeholder, Style = "Body", Color = "TextDim",
         Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None,
         Size = UDim2.new(1, -46, 1, 0), Position = UDim2.new(0, 12, 0, 0), Name = "Value",
     })
@@ -3095,7 +3212,7 @@ local function CreateDropdown(opts)
         Size = UDim2.fromOffset(16, 16),
         Parent = root,
     })
-    local chevron = CreateIcon("chevron", 14, "TextSecondary", chevronHolder)
+    local chevron = CreateIcon("chevron", 14, "TextSoft", chevronHolder)
     chevron.Position = UDim2.fromScale(0.5, 0.5)
     chevron.AnchorPoint = Vector2.new(0.5, 0.5)
 
@@ -3131,7 +3248,7 @@ local function CreateDropdown(opts)
         if control.SelectedIndex then
             valueLabel.TextColor3 = T("Text")
         else
-            valueLabel.TextColor3 = T("TextMuted")
+            valueLabel.TextColor3 = T("TextDim")
         end
     end
 
@@ -3139,7 +3256,7 @@ local function CreateDropdown(opts)
         for i, row in ipairs(optionRows) do
             if row.Parent then
                 local selected = (i == control.SelectedIndex)
-                row.TextLabel.TextColor3 = selected and T("Primary") or (i == hoveredIndex and T("Text") or T("TextSecondary"))
+                row.TextLabel.TextColor3 = selected and T("Primary") or (i == hoveredIndex and T("Text") or T("TextSoft"))
                 row.Bg.BackgroundTransparency = (i == hoveredIndex) and 0.45 or 1
                 row.Bg.BackgroundColor3 = T("Elevated")
                 row.Bar.BackgroundTransparency = selected and 0 or 1
@@ -3273,12 +3390,17 @@ local function CreateDropdown(opts)
         })
 
         for i, option in ipairs(options) do
-            local row = New("Frame", {
+            -- TextButton para emitir Activated ao escolher a opção.
+            local row = New("TextButton", {
                 Name = "Option" .. i,
                 BackgroundTransparency = 1,
                 Size = UDim2.new(1, 0, 0, optionHeight),
+                BorderSizePixel = 0,
                 LayoutOrder = i,
                 Active = true,
+                Text = "",
+                AutoButtonColor = false,
+                Selectable = false,
                 ZIndex = 62,
                 Parent = panel,
             })
@@ -3303,7 +3425,7 @@ local function CreateDropdown(opts)
             })
             AddCorner(bar, 2)
             local optLabel = CreateText({
-                Parent = row, Text = tostring(option), Style = "Body", Color = "TextSecondary",
+                Parent = row, Text = tostring(option), Style = "Body", Color = "TextSoft",
                 Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None,
                 Size = UDim2.new(1, -24, 1, 0), Position = UDim2.new(0, 12, 0, 0), ZIndex = 63, Name = "Label",
             })
@@ -3468,7 +3590,7 @@ local function CreateNotification(opts)
     title.TextTruncate = Enum.TextTruncate.AtEnd
 
     local desc = CreateText({
-        Parent = root, Text = opts.Description or "", Style = "Small", Color = "TextSecondary",
+        Parent = root, Text = opts.Description or "", Style = "Small", Color = "TextSoft",
         Wrapped = true, Auto = false, AutoSize = Enum.AutomaticSize.None,
         Size = UDim2.new(1, -76, 0, 34), Position = UDim2.new(0, 60, 0, 35), Name = "Description",
     })
@@ -3476,20 +3598,25 @@ local function CreateNotification(opts)
     desc.TextYAlignment = Enum.TextYAlignment.Top
 
     local typeTag = CreateText({
-        Parent = root, Text = string.upper(typeInfo.Label), Style = "Caption", Color = accentKey,
+        Parent = root, Text = string.upper(typeInfo.Label), Style = "Caption", Color = accentKey .. "Text",
         Align = "Right", Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None,
         Size = UDim2.new(0, 70, 0, 20), Position = UDim2.new(1, -40, 0, 13), TextSize = 10, Name = "TypeTag",
     })
     typeTag.TextYAlignment = Enum.TextYAlignment.Center
 
     -- Botão fechar (X).
-    local closeBtn = New("Frame", {
+    -- TextButton para emitir Activated (Frame não possui esse evento).
+    local closeBtn = New("TextButton", {
         Name = "Close",
         BackgroundTransparency = 1,
         AnchorPoint = Vector2.new(1, 0),
         Position = UDim2.new(1, -8, 0, 8),
         Size = UDim2.fromOffset(22, 22),
+        BorderSizePixel = 0,
         Active = true,
+        Text = "",
+        AutoButtonColor = false,
+        Selectable = false,
         ZIndex = 3,
         Parent = root,
     })
@@ -3499,7 +3626,7 @@ local function CreateNotification(opts)
     })
     AddCorner(closeBg, 6)
     BindTheme(closeBg, "BackgroundColor3", "Elevated")
-    local closeIcon = CreateIcon("close", 10, "TextSecondary", closeBg)
+    local closeIcon = CreateIcon("close", 10, "TextSoft", closeBg)
     closeIcon.AnchorPoint = Vector2.new(0.5, 0.5)
     closeIcon.Position = UDim2.fromScale(0.5, 0.5)
 
@@ -3557,11 +3684,16 @@ local function CreateTab(opts)
     local control = { Id = tab.Id, Selected = false, Hovered = false }
     local height = 48
 
-    local root = New("Frame", {
+    -- TextButton: precisamos do evento Activated (inexistente em Frame).
+    local root = New("TextButton", {
         Name = "Tab_" .. tab.Id,
         BackgroundTransparency = 1,
         Size = UDim2.new(1, 0, 0, height),
+        BorderSizePixel = 0,
         Active = true,
+        Text = "",
+        AutoButtonColor = false,
+        Selectable = false,
         Parent = opts.Parent,
     })
     root:SetAttribute("NeonKind", "Tab")
@@ -3638,7 +3770,7 @@ local function CreateTab(opts)
         Name = "IconIdle", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1),
         GroupTransparency = 0, Parent = iconHolder,
     })
-    local idleIcon = CreateIcon(tab.Icon, 22, "TextSecondary", iconIdle)
+    local idleIcon = CreateIcon(tab.Icon, 22, "TextSoft", iconIdle)
     idleIcon.AnchorPoint = Vector2.new(0.5, 0.5)
     idleIcon.Position = UDim2.fromScale(0.5, 0.5)
 
@@ -3685,7 +3817,7 @@ local function CreateTab(opts)
         set(indicatorGlow, "BackgroundTransparency", selected and 0 or 1)
         set(iconIdle, "GroupTransparency", selected and 1 or (hovered and 0.35 or 0))
         set(iconActive, "GroupTransparency", selected and 0 or (hovered and 0.45 or 1))
-        local textColor = selected and T("Primary") or T("TextSecondary")
+        local textColor = selected and T("Primary") or T("TextSoft")
         if instant or not CONFIG.Animations.Enabled then
             label.TextColor3 = textColor
         else
@@ -3791,8 +3923,9 @@ end
 -- 8. LOADING SCREEN  (TELA DE CARREGAMENTO SIMULADA)
 --================================================================================
 --[[
-  Recria a estética da imagem de referência 3:
-    • fundo escuro com brilhos suaves, feixes de luz diagonais e partículas
+  Recria a estética da imagem de referência 3 (sem véu escuro em tela cheia):
+    • painel de vidro escuro translúcido com brilhos suaves, feixes de luz
+      diagonais e partículas DENTRO dele — o mundo aparece limpo ao redor
     • chip "Loading..." centralizado acima do painel
     • painel de vidro translúcido com borda ciano dupla + aura
     • barra de progresso em pílula com preenchimento neon animado (TweenService)
@@ -3877,7 +4010,11 @@ local function UpdateLoadingProgress(pct)
         if shown > 100 then
             shown = 100
         end
-        Loading.PercentLabel.Text = tostring(shown) .. "%"
+        local text = tostring(shown) .. "%"
+        -- Só escreve quando o texto muda (evita gravações redundantes).
+        if Loading.PercentLabel.Text ~= text then
+            Loading.PercentLabel.Text = text
+        end
     end
 end
 
@@ -3887,7 +4024,7 @@ local function SetLoadingStage(text, colorKey)
         return
     end
     Loading.StageLabel.Text = text
-    Loading.StageLabel.TextColor3 = T(colorKey or "TextSecondary")
+    Loading.StageLabel.TextColor3 = T(colorKey or "TextSoft")
     Loading.StageLabel.TextTransparency = 0.25
     Tween(Loading.StageLabel, 0.25, { TextTransparency = 0 })
 end
@@ -3899,12 +4036,18 @@ local function LayoutLoading()
     end
     local vp = State.Viewport
     local panelW = math.floor(Clamp(vp.X * 0.56, 280, 760))
-    local panelH = math.floor(Clamp(vp.Y * 0.46, 248, 360))
+    -- Em telas muito baixas (paisagem / DPI alta) o painel encolhe para caber
+    -- com o chip "Loading..." acima e margens visíveis ao redor.
+    local panelH = math.floor(math.min(Clamp(vp.Y * 0.46, 248, 360), math.max(190, vp.Y - 100)))
     Loading.Panel.Size = UDim2.fromOffset(panelW, panelH)
     Loading.PanelScale.Scale = 1
-    Loading.Chip.Position = UDim2.new(0.5, 0, 0.5, -(panelH / 2 + 42))
+    local panelTop = (vp.Y - panelH) / 2
+    local chipY = math.max(24, panelTop - 30)
+    Loading.Chip.Position = UDim2.new(0.5, 0, 0, chipY)
     Loading.ChipLabel.TextSize = vp.X < 520 and 20 or 24
     if Loading.TipBox then
+        Loading.TipBox.AnchorPoint = Vector2.new(0.5, 0.5)
+        Loading.TipBox.Position = UDim2.new(0.5, 0, 1, -61)
         Loading.TipBox.Size = UDim2.new(1, vp.X < 520 and -56 or -140, 0, 66)
     end
     if Loading.BarRow then
@@ -3917,9 +4060,12 @@ local function BuildLoadingScreen()
     local loadCfg = CONFIG.Loading
 
     -- CanvasGroup raiz: permite o fade-out de TUDO com um único tween.
+    -- IMPORTANTE: nada de UIGradient direto no CanvasGroup! Em alguns clientes
+    -- (ex.: Rustudio) o gradiente do CanvasGroup tinge os filhos e escurece a
+    -- tela inteira. O vidro escuro fica apenas DENTRO do painel de loading.
     local root = New("CanvasGroup", {
         Name = "LoadingRoot",
-        BackgroundTransparency = 0,
+        BackgroundTransparency = 1,
         BackgroundColor3 = Color3.new(1, 1, 1),
         Size = UDim2.fromScale(1, 1),
         BorderSizePixel = 0,
@@ -3927,15 +4073,18 @@ local function BuildLoadingScreen()
         ZIndex = 50,
         Parent = RootLayer,
     })
-    ApplyGradient(root, "Background", "Background2", 90)
+    -- Sem véu escuro em tela cheia: o mundo do jogo fica visível ao redor do
+    -- painel de carregamento — o vidro escuro fica só DENTRO do painel.
     Loading.Root = root
 
-    -- Brilhos suaves de fundo ("blur" simulado).
+    -- Brilhos suaves, feixes de luz e partículas (criados aqui e movidos para
+    -- dentro do painel de vidro logo após a criação dele, atrás dos textos).
+    local blobFrames = {}
     local blobs = {
-        { x = 0.14, y = 0.18, d = 460, key = "Electric", alpha = 0.94, period = 5.0, phase = 0 },
-        { x = 0.86, y = 0.78, d = 520, key = "Primary",  alpha = 0.95, period = 6.4, phase = 1.2 },
-        { x = 0.78, y = 0.12, d = 320, key = "Accent",   alpha = 0.965, period = 7.2, phase = 2.4 },
-        { x = 0.10, y = 0.88, d = 360, key = "Deep",     alpha = 0.9,  period = 5.8, phase = 0.6 },
+        { x = 0.14, y = 0.18, d = 320, key = "Electric", alpha = 0.94, period = 5.0, phase = 0 },
+        { x = 0.86, y = 0.78, d = 380, key = "Primary",  alpha = 0.95, period = 6.4, phase = 1.2 },
+        { x = 0.78, y = 0.12, d = 240, key = "Accent",   alpha = 0.965, period = 7.2, phase = 2.4 },
+        { x = 0.10, y = 0.88, d = 280, key = "Deep",     alpha = 0.9,  period = 5.8, phase = 0.6 },
     }
     for i, b in ipairs(blobs) do
         local blob = New("Frame", {
@@ -3950,6 +4099,7 @@ local function BuildLoadingScreen()
         AddCorner(blob, 999)
         BindTheme(blob, "BackgroundColor3", b.key)
         AddPulse(blob, "BackgroundTransparency", b.alpha - 0.03, 0.04, b.period, b.phase)
+        blobFrames[i] = blob
     end
 
     -- Feixes de luz diagonais que cruzam a tela lentamente.
@@ -4030,7 +4180,7 @@ local function BuildLoadingScreen()
     })
     AddCorner(chip, 9)
     BindTheme(chip, "BackgroundColor3", "Panel")
-    RegisterPanel(chip, 0.12)
+    RegisterPanel(chip, 0.08)
     StyleStroke(chip, "Primary", 1, 0.45, { Glow = true })
     local chipLabel = CreateText({
         Parent = chip, Text = titleText, Style = "H1", Color = "Primary", Align = "Center",
@@ -4039,9 +4189,9 @@ local function BuildLoadingScreen()
     })
     chipLabel.TextYAlignment = Enum.TextYAlignment.Center
     chipLabel.Font = Enum.Font.GothamMedium
-    chipLabel.TextColor3 = Mix(T("Text"), T("Primary"), 0.55)
+    chipLabel.TextColor3 = Mix(T("Text"), T("Primary"), 0.35)
     AddThemeUpdater(function()
-        chipLabel.TextColor3 = Mix(T("Text"), T("Primary"), 0.55)
+        chipLabel.TextColor3 = Mix(T("Text"), T("Primary"), 0.35)
     end)
     AddPulse(chipLabel, "TextTransparency", 0, 0.25, 2.2, 0)
     Loading.Chip = chip
@@ -4060,7 +4210,7 @@ local function BuildLoadingScreen()
     })
     AddCorner(panel, 12)
     BindTheme(panel, "BackgroundColor3", "Panel")
-    RegisterPanel(panel, 0.1)
+    RegisterPanel(panel, 0.06)
     local panelStroke = StyleStroke(panel, "Secondary", 1.2, 0.15, { Glow = true })
     panelStroke.Transparency = 0.15
 
@@ -4085,6 +4235,23 @@ local function BuildLoadingScreen()
     AddCorner(innerBorder, 8)
     StyleStroke(innerBorder, "Secondary", 1, 0.55)
 
+    -- Efeitos de fundo (brilhos, feixes e partículas) DENTRO do painel, atrás
+    -- da barra, dos textos e das dicas — o mundo aparece limpo ao redor.
+    local fxHolder = New("Frame", {
+        Name = "Fx", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1),
+        BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 1, Parent = panel,
+    })
+    AddCorner(fxHolder, 12)
+    for _, blob in ipairs(blobFrames) do
+        blob.Parent = fxHolder
+    end
+    for _, beam in ipairs(beams) do
+        beam.Parent = fxHolder
+    end
+    for _, p in ipairs(loadParticles) do
+        p.frame.Parent = fxHolder
+    end
+
     -- Aura externa do painel (criada depois de parentear, pois é irmã do painel).
     AttachAura(panel, "Primary", 9, 0.87, 2)
     local panelScale = New("UIScale", { Scale = 1, Parent = panel })
@@ -4105,7 +4272,7 @@ local function BuildLoadingScreen()
     BindTheme(stageDot, "BackgroundColor3", "Primary")
     AddPulse(stageDot, "BackgroundTransparency", 0, 0.6, 1.3, 0)
     local stageLabel = CreateText({
-        Parent = stageRow, Text = "Initializing Interface...", Style = "Small", Color = "TextSecondary",
+        Parent = stageRow, Text = "Initializing Interface...", Style = "Small", Color = "TextSoft",
         Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None,
         Size = UDim2.new(1, -18, 1, 0), Position = UDim2.new(0, 16, 0, 0), ZIndex = 4, Name = "StageLabel",
     })
@@ -4178,7 +4345,7 @@ local function BuildLoadingScreen()
     })
     AddCorner(tipBox, 8)
     BindTheme(tipBox, "BackgroundColor3", "PanelHighlight")
-    RegisterPanel(tipBox, 0.16)
+    RegisterPanel(tipBox, 0.10)
     StyleStroke(tipBox, "Border", 1, 0.4)
 
     -- Cantos em "L" da caixa de dicas.
@@ -4205,7 +4372,7 @@ local function BuildLoadingScreen()
 
     local tipLabel = CreateText({
         Parent = tipBox, Text = (loadCfg.Tips and loadCfg.Tips[1]) or "", Style = "Small",
-        Color = "TextSecondary", Align = "Center", Wrapped = true, Auto = false,
+        Color = "TextSoft", Align = "Center", Wrapped = true, Auto = false,
         AutoSize = Enum.AutomaticSize.None, Size = UDim2.new(1, -28, 1, -12),
         Position = UDim2.new(0, 14, 0, 6), ZIndex = 5, Name = "TipLabel",
     })
@@ -4218,7 +4385,7 @@ local function BuildLoadingScreen()
     -- Microtexto decorativo.
     local micro = CreateText({
         Parent = panel, Text = "NEON UI FRAMEWORK // v" .. tostring(CONFIG.Version) .. " // SIMULAÇÃO VISUAL",
-        Style = "Caption", Color = "TextMuted", Align = "Right", Wrapped = false, Auto = false,
+        Style = "Caption", Color = "TextDim", Align = "Right", Wrapped = false, Auto = false,
         AutoSize = Enum.AutomaticSize.None, Size = UDim2.new(0.7, 0, 0, 14),
         Position = UDim2.new(0.28, 0, 1, -22), ZIndex = 4, TextSize = 10, Name = "Micro",
     })
@@ -4251,19 +4418,25 @@ local function RunLoadingSequence()
 
     for _, stage in ipairs(plan) do
         if not State.Alive then return end
-        SetLoadingStage(stage.Name, "TextSecondary")
+        SetLoadingStage(stage.Name, "TextSoft")
         local elapsed = 0
+        local uiAccum = 0
         while elapsed < stage.Duration do
             if not State.Alive then return end
             local dt = task.wait()
             if not State.Alive then return end
             if not Loading.Root or not Loading.Root.Parent then return end
             elapsed = elapsed + dt
+            uiAccum = uiAccum + dt
 
-            -- Progresso suave do estágio (easeInOutQuad).
-            local t = Clamp(elapsed / stage.Duration, 0, 1)
-            local eased = EaseInOutQuad(t)
-            UpdateLoadingProgress(stage.From + (stage.To - stage.From) * eased)
+            -- Progresso suave do estágio (easeInOutQuad), atualizado a ~20 Hz:
+            -- a barra e a porcentagem ficam suaves sem escrever em todo frame.
+            if uiAccum >= 0.05 or elapsed >= stage.Duration then
+                uiAccum = 0
+                local t = Clamp(elapsed / stage.Duration, 0, 1)
+                local eased = EaseInOutQuad(t)
+                UpdateLoadingProgress(stage.From + (stage.To - stage.From) * eased)
+            end
 
             -- Rotação das dicas.
             if totalTip > 1 and loadCfg.ShowTips ~= false then
@@ -4323,14 +4496,6 @@ local function RunLoadingSequence()
 
     -- Boas-vindas discreta.
     task.wait(0.25)
-    if State.Alive then
-        Notify({
-            Title = "Sistema",
-            Description = "Interface carregada com sucesso. Bem-vindo ao " .. CONFIG.Title .. ".",
-            Duration = 4,
-            Type = "Success",
-        })
-    end
 end
 
 --[[
@@ -4343,14 +4508,6 @@ local function ShowLoadingScreen()
         State.Ready = true
         PlayDashboardEntrance()
         task.delay(0.5, function()
-            if State.Alive then
-                Notify({
-                    Title = "Sistema",
-                    Description = "Dashboard pronto. Loading desativado na configuração.",
-                    Duration = 3.5,
-                    Type = "Information",
-                })
-            end
         end)
         return
     end
@@ -4367,22 +4524,92 @@ end
 --================================================================================
 --[[
   Composição (inspirada na imagem de referência 2):
-    • Fundo escuro com gradiente animado, grade sutil, brilhos e partículas
-    • Dashboard central de vidro (CanvasGroup + UICorner + UIStroke + aura)
+    • Painel central de vidro translúcido com margens visíveis ao redor
+      (nunca cobre a tela toda; adapta-se a qualquer DPI). O fundo escuro
+      (gradiente Panel -> Background2) fica DENTRO do painel, com a
+      transparência global (CONFIG.Settings.PanelTransparency) — fora das
+      bordas o mundo do jogo aparece normalmente, SEM véu escuro em tela cheia.
+    • Efeitos de fundo (brilhos pulsantes, grade em deriva e partículas
+      holográficas) ficam DENTRO do painel, atrás dos botões e do conteúdo.
     • Sidebar à esquerda (seção 10) com logo e 5 abas
-    • Header com título personalizável, subtítulo HUD, linha decorativa animada
-      e campo de busca no canto superior direito
+    • Header com título personalizável, subtítulo HUD, linha decorativa animada,
+      botão de MINIMIZAR e campo de busca no canto superior direito. Arrastar
+      pelo cabeçalho MOVE o painel inteiro pela tela (mouse e toque)
     • Área de conteúdo (seção 11) com as abas
-    • Linha de varredura (scanline) e camada de notificações
+    • Linha de varredura (scanline) ATRÁS do conteúdo (não cobre botões),
+      camada de notificações e botão flutuante para RESTAURAR o painel
+    • Camada modal invisível (InputBlocker) em tela cheia atrás do dashboard:
+      bloqueia cliques/toques fora do painel (personagem e câmera não se movem)
+      enquanto ele está aberto
+
+  IMPORTANTE (compatibilidade): o UIGradient do painel principal fica em um
+  Frame filho ("DashboardBase"), NUNCA no CanvasGroup. Em alguns clientes
+  (ex.: Rustudio) um UIGradient aplicado ao CanvasGroup tinge todos os filhos
+  e escurece a interface inteira.
 ]]
 
 -- Referências internas adicionais do dashboard.
+local DashboardBase = nil
 local DashboardStroke = nil
 local HeaderDeco = nil
 local HeaderLinePulse = nil
 local HeaderLinePulse2 = nil
 local SidebarDivider = nil
 local DashboardEntrancePlayed = false
+
+-- Controles de janela (minimizar / restaurar).
+local MinimizeButton = nil
+local MinimizeButtonStroke = nil
+local RestoreButton = nil
+local RestoreScale = nil
+local RestoreTitleLabel = nil
+local MinimizeState = { Tweens = {}, Token = 0, Hovered = false, RestoreHovered = false }
+
+-- Arraste do painel principal pelo cabeçalho.
+local DragState = {
+    Active = false,
+    PointerType = nil,
+    StartX = 0,
+    StartY = 0,
+    StartOffset = Vector2.new(0, 0),
+}
+
+--[[ ApplyDashboardPosition(dw, dh) — posiciona o Dashboard centralizado +
+  deslocamento do arraste (State.PanelOffset). O arraste é livre pela tela,
+  mas nunca deixa o painel "perdido": exige uma faixa mínima visível do
+  cabeçalho (alça de arraste) e uma fração mínima da largura na tela, para
+  sempre ser possível agarrá-lo e trazê-lo de volta. ]]
+local function ApplyDashboardPosition(dw, dh)
+    if not Dashboard then
+        return
+    end
+    local vp = State.Viewport
+    if not dw or not dh then
+        local size = Dashboard.Size
+        dw = size.X.Scale * vp.X + size.X.Offset
+        dh = size.Y.Scale * vp.Y + size.Y.Offset
+    end
+    local mode = State.LayoutMode
+    local headerH = mode == "wide" and 112 or (mode == "compact" and 104 or 126)
+    local minHeader = 44
+    local minVisibleW = math.min(180, dw * 0.4)
+    local centerX, centerY = vp.X / 2, vp.Y / 2
+    local halfW, halfH = dw / 2, dh / 2
+    local minOffX = minVisibleW - (centerX + halfW)
+    local maxOffX = (centerX + halfW) - minVisibleW
+    local minOffY = -(headerH - minHeader) - centerY + halfH
+    local maxOffY = (vp.Y - minHeader) - centerY + halfH
+    if minOffX > maxOffX then
+        minOffX, maxOffX = 0, 0
+    end
+    if minOffY > maxOffY then
+        minOffY, maxOffY = 0, 0
+    end
+    local off = State.PanelOffset or Vector2.new(0, 0)
+    off = Vector2.new(Clamp(off.X, minOffX, maxOffX), Clamp(off.Y, minOffY, maxOffY))
+    State.PanelOffset = off
+    Dashboard.Position = UDim2.new(0.5, off.X, 0.5, off.Y)
+end
 
 -- Encaminhamentos internos (definidos na seção 10).
 local BuildSidebar
@@ -4406,6 +4633,9 @@ local function CreateSearchBox(parent)
         Position = UDim2.new(1, -26, 0, 24),
         Size = UDim2.fromOffset(300, 44),
         BorderSizePixel = 0,
+        -- Active = true: cliques na borda/caixa de busca não iniciam o arraste
+        -- do painel (o DragHandle fica atrás, com ZIndex menor).
+        Active = true,
         ZIndex = 5,
         Parent = parent,
     })
@@ -4426,7 +4656,7 @@ local function CreateSearchBox(parent)
         Size = UDim2.new(1, -52, 1, 0),
         Text = "",
         PlaceholderText = CONFIG.Interface.SearchPlaceholder or "SEARCH...",
-        PlaceholderColor3 = T("TextMuted"),
+        PlaceholderColor3 = T("TextDim"),
         Font = Enum.Font.Gotham,
         TextSize = 14,
         TextColor3 = T("Text"),
@@ -4438,7 +4668,7 @@ local function CreateSearchBox(parent)
         ZIndex = 6,
         Parent = root,
     })
-    BindTheme(input, "PlaceholderColor3", "TextMuted")
+    BindTheme(input, "PlaceholderColor3", "TextDim")
     BindTheme(input, "TextColor3", "Text")
 
     -- Linha de foco animada (cresce da esquerda para a direita).
@@ -4505,26 +4735,33 @@ local function CreateSearchBox(parent)
     return control
 end
 
---[[ BuildBackground() — fundo animado: gradiente, grade em deriva, brilhos,
-  partículas holográficas e linha de varredura global. ]]
+--[[ BuildBackground() — efeitos de fundo DENTRO do dashboard: brilhos
+  pulsantes, grade em deriva e partículas holográficas, posicionados ATRÁS do
+  conteúdo (header, sidebar, botões, cartões etc.).
+  Não existe véu escuro em tela cheia: fora das bordas do painel o mundo do
+  jogo aparece normalmente. O fundo escuro de vidro é o próprio DashboardBase
+  (gradiente Panel -> Background2 com a transparência global). ]]
 local function BuildBackground()
+    local host = DashboardBase or Dashboard
+    if not host then
+        return
+    end
     BackgroundLayer = New("Frame", {
         Name = "Background",
-        BackgroundTransparency = 0,
+        BackgroundTransparency = 1,
         Size = UDim2.fromScale(1, 1),
         BorderSizePixel = 0,
         ClipsDescendants = true,
-        ZIndex = 1,
-        Parent = RootLayer,
+        ZIndex = 1, -- dentro de DashboardBase: acima do vidro, abaixo do conteúdo
+        Parent = host,
     })
-    ApplyGradient(BackgroundLayer, "Background", "Background2", 125)
 
-    -- Brilhos grandes e suaves (dão profundidade ao fundo).
+    -- Brilhos grandes e suaves (dão profundidade ao vidro do painel).
     local blobs = {
-        { x = 0.12, y = 0.16, d = 520, key = "Deep",     alpha = 0.9,  period = 7.0, phase = 0.0 },
-        { x = 0.9,  y = 0.84, d = 560, key = "Electric", alpha = 0.93, period = 8.5, phase = 1.1 },
-        { x = 0.86, y = 0.12, d = 380, key = "Accent",   alpha = 0.955, period = 9.5, phase = 2.0 },
-        { x = 0.18, y = 0.9,  d = 420, key = "Primary",  alpha = 0.94, period = 7.8, phase = 0.7 },
+        { x = 0.12, y = 0.16, d = 360, key = "Deep",     alpha = 0.9,  period = 7.0, phase = 0.0 },
+        { x = 0.9,  y = 0.84, d = 420, key = "Electric", alpha = 0.93, period = 8.5, phase = 1.1 },
+        { x = 0.86, y = 0.12, d = 280, key = "Accent",   alpha = 0.955, period = 9.5, phase = 2.0 },
+        { x = 0.18, y = 0.9,  d = 300, key = "Primary",  alpha = 0.94, period = 7.8, phase = 0.7 },
     }
     for i, b in ipairs(blobs) do
         local blob = New("Frame", {
@@ -4629,8 +4866,8 @@ local function BuildBackground()
     end)
 end
 
---[[ BuildHeader() — cabeçalho do dashboard: título, subtítulo, linha
-  decorativa HUD animada e campo de busca. ]]
+--[[ BuildHeader() — cabeçalho do dashboard: alça de arraste, título,
+  subtítulo, linha decorativa HUD animada e campo de busca. ]]
 local function BuildHeader()
     Header = New("Frame", {
         Name = "Header",
@@ -4640,6 +4877,62 @@ local function BuildHeader()
         ZIndex = 3,
         Parent = Dashboard,
     })
+
+    -- Alça de arraste: cobre o cabeçalho ATRÁS dos controles interativos
+    -- (busca e minimizar têm ZIndex maior e continuam clicáveis). Arrastar
+    -- pelo cabeçalho move o painel inteiro (mouse e toque), respeitando os
+    -- limites da tela.
+    local dragHandle = New("TextButton", {
+        Name = "DragHandle",
+        BackgroundTransparency = 1,
+        Size = UDim2.fromScale(1, 1),
+        Position = UDim2.fromScale(0, 0),
+        BorderSizePixel = 0,
+        Active = true,
+        Text = "",
+        AutoButtonColor = false,
+        Selectable = false,
+        ZIndex = 2,
+        Parent = Header,
+    })
+    Connect(dragHandle.InputBegan, function(input)
+        if not State.Alive or State.Minimized or not State.Ready then
+            return
+        end
+        local it = input.UserInputType
+        if it == Enum.UserInputType.MouseButton1 or it == Enum.UserInputType.Touch then
+            DragState.Active = true
+            DragState.PointerType = it
+            DragState.StartX = input.Position.X
+            DragState.StartY = input.Position.Y
+            DragState.StartOffset = State.PanelOffset or Vector2.new(0, 0)
+        end
+    end)
+    Connect(UserInputService.InputChanged, function(input)
+        if not DragState.Active or not State.Alive or not Dashboard then
+            return
+        end
+        local it = input.UserInputType
+        local moving = (DragState.PointerType == Enum.UserInputType.MouseButton1 and it == Enum.UserInputType.MouseMovement)
+            or (DragState.PointerType == Enum.UserInputType.Touch and it == Enum.UserInputType.Touch)
+        if not moving then
+            return
+        end
+        local dx = input.Position.X - DragState.StartX
+        local dy = input.Position.Y - DragState.StartY
+        State.PanelOffset = DragState.StartOffset + Vector2.new(dx, dy)
+        ApplyDashboardPosition()
+    end)
+    Connect(UserInputService.InputEnded, function(input)
+        if not DragState.Active then
+            return
+        end
+        local it = input.UserInputType
+        if it == Enum.UserInputType.MouseButton1 or it == Enum.UserInputType.Touch then
+            DragState.Active = false
+            DragState.PointerType = nil
+        end
+    end)
 
     HeaderTitle = New("TextLabel", {
         Name = "HeaderTitle",
@@ -4669,7 +4962,7 @@ local function BuildHeader()
         TextTruncate = Enum.TextTruncate.AtEnd,
         Parent = Header,
     })
-    BindTheme(HeaderSubtitle, "TextColor3", "TextMuted")
+    BindTheme(HeaderSubtitle, "TextColor3", "TextDim")
 
     -- Linha decorativa HUD (com pulso de luz deslizante e ticks).
     local headerLine = New("Frame", {
@@ -4747,39 +5040,229 @@ local function BuildHeader()
     })
     BindTheme(gem, "BackgroundColor3", "Primary")
 
+    -- Botão de MINIMIZAR o painel principal (canto superior direito, ao lado
+    -- da busca). Ao clicar, o dashboard some com animação e dá lugar ao botão
+    -- flutuante "RestoreButton" (criado em BuildRestoreButton).
+    MinimizeButton = New("TextButton", {
+        Name = "MinimizeButton",
+        BackgroundTransparency = 0,
+        BackgroundColor3 = Color3.new(1, 1, 1),
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -360, 0, 24),
+        Size = UDim2.fromOffset(44, 44),
+        BorderSizePixel = 0,
+        Active = true,
+        Text = "",
+        AutoButtonColor = false,
+        Selectable = false,
+        ZIndex = 6,
+        Parent = Header,
+    })
+    AddCorner(MinimizeButton, 9)
+    BindTheme(MinimizeButton, "BackgroundColor3", "Background2")
+    RegisterPanel(MinimizeButton, 0.08)
+    MinimizeButtonStroke = StyleStroke(MinimizeButton, "Border", 1.2, 0.2, { Glow = true })
+
+    local minIconHolder = New("Frame", {
+        Name = "IconHolder",
+        BackgroundTransparency = 1,
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.fromOffset(18, 18),
+        ZIndex = 7,
+        Parent = MinimizeButton,
+    })
+    local minIcon = CreateIcon("minimize", 18, "Primary", minIconHolder)
+    minIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+    minIcon.Position = UDim2.fromScale(0.5, 0.5)
+
+    local function paintMinimizeButton()
+        if MinimizeState.Hovered then
+            MinimizeButton.BackgroundColor3 = Mix(T("Background2"), T("Primary"), 0.16)
+            MinimizeButtonStroke.Color = T("Primary")
+        else
+            MinimizeButton.BackgroundColor3 = T("Background2")
+            MinimizeButtonStroke.Color = T("Border")
+        end
+    end
+    Connect(MinimizeButton.MouseEnter, function()
+        MinimizeState.Hovered = true
+        if CONFIG.Animations.Enabled then
+            Tween(MinimizeButton, 0.14, { BackgroundColor3 = Mix(T("Background2"), T("Primary"), 0.16) })
+            Tween(MinimizeButtonStroke, 0.14, { Color = T("Primary") })
+        else
+            paintMinimizeButton()
+        end
+    end)
+    Connect(MinimizeButton.MouseLeave, function()
+        MinimizeState.Hovered = false
+        if CONFIG.Animations.Enabled then
+            Tween(MinimizeButton, 0.18, { BackgroundColor3 = T("Background2") })
+            Tween(MinimizeButtonStroke, 0.18, { Color = T("Border") })
+        else
+            paintMinimizeButton()
+        end
+    end)
+    AddThemeUpdater(paintMinimizeButton)
+    Connect(MinimizeButton.Activated, function()
+        if SetMinimized then
+            SetMinimized(true)
+        end
+    end)
+
     -- Campo de busca (canto superior direito).
     if CONFIG.Interface.ShowSearch ~= false then
         SearchBox = CreateSearchBox(Header)
     end
 end
 
+--[[
+  BuildRestoreButton() — botão flutuante exibido quando o dashboard está
+  minimizado. Fica em RootLayer (fora do Dashboard, ZIndex alto), no canto
+  superior direito, com ícone, título atual e a legenda "RESTAURAR PAINEL".
+  Clicar (ou toque) restaura o dashboard.
+]]
+local function BuildRestoreButton()
+    RestoreButton = New("TextButton", {
+        Name = "RestoreButton",
+        BackgroundTransparency = 0,
+        BackgroundColor3 = Color3.new(1, 1, 1),
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -16, 0, 16),
+        Size = UDim2.fromOffset(210, 46),
+        BorderSizePixel = 0,
+        Active = true,
+        Visible = false,
+        Text = "",
+        AutoButtonColor = false,
+        Selectable = false,
+        ZIndex = 60,
+        Parent = RootLayer,
+    })
+    AddCorner(RestoreButton, 23)
+    BindTheme(RestoreButton, "BackgroundColor3", "Panel")
+    RegisterPanel(RestoreButton, 0.10)
+    StyleStroke(RestoreButton, "Primary", 1.5, 0.10, { Glow = true })
+    AttachAura(RestoreButton, "Primary", 6, 0.85, 2)
+    RestoreScale = New("UIScale", { Scale = 1, Parent = RestoreButton })
+
+    local iconHolder = New("Frame", {
+        Name = "IconHolder",
+        BackgroundTransparency = 1,
+        AnchorPoint = Vector2.new(0, 0.5),
+        Position = UDim2.new(0, 14, 0.5, 0),
+        Size = UDim2.fromOffset(22, 22),
+        ZIndex = 61,
+        Parent = RestoreButton,
+    })
+    local icon = CreateIcon("restore", 20, "Primary", iconHolder)
+    icon.AnchorPoint = Vector2.new(0.5, 0.5)
+    icon.Position = UDim2.fromScale(0.5, 0.5)
+
+    RestoreTitleLabel = CreateText({
+        Parent = RestoreButton,
+        Text = CONFIG.Title,
+        Style = "H3",
+        Color = "TextSoft",
+        Wrapped = false,
+        Auto = false,
+        AutoSize = Enum.AutomaticSize.None,
+        Size = UDim2.new(1, -76, 0, 18),
+        Position = UDim2.new(0, 46, 0, 6),
+        ZIndex = 61,
+        TextSize = 14,
+        Name = "RestoreTitle",
+    })
+    RestoreTitleLabel.TextTruncate = Enum.TextTruncate.AtEnd
+    RestoreTitleLabel.TextYAlignment = Enum.TextYAlignment.Center
+
+    local caption = CreateText({
+        Parent = RestoreButton,
+        Text = "RESTAURAR PAINEL",
+        Style = "Caption",
+        Color = "Primary",
+        Wrapped = false,
+        Auto = false,
+        AutoSize = Enum.AutomaticSize.None,
+        Size = UDim2.new(1, -76, 0, 12),
+        Position = UDim2.new(0, 46, 0, 24),
+        ZIndex = 61,
+        TextSize = 9,
+        Name = "RestoreCaption",
+    })
+    caption.Font = Enum.Font.GothamMedium
+    caption.TextYAlignment = Enum.TextYAlignment.Center
+
+    Connect(RestoreButton.MouseEnter, function()
+        MinimizeState.RestoreHovered = true
+        Tween(RestoreScale, 0.16, { Scale = 1.04 })
+        Tween(RestoreButton, 0.15, { BackgroundColor3 = Mix(T("Panel"), T("Primary"), 0.14) })
+    end)
+    Connect(RestoreButton.MouseLeave, function()
+        MinimizeState.RestoreHovered = false
+        Tween(RestoreScale, 0.16, { Scale = 1 })
+        Tween(RestoreButton, 0.18, { BackgroundColor3 = T("Panel") })
+    end)
+    AddThemeUpdater(function()
+        if MinimizeState.RestoreHovered then
+            RestoreButton.BackgroundColor3 = Mix(T("Panel"), T("Primary"), 0.14)
+        else
+            RestoreButton.BackgroundColor3 = T("Panel")
+        end
+    end)
+    Connect(RestoreButton.Activated, function()
+        if SetMinimized then
+            SetMinimized(false)
+        end
+    end)
+end
+
 --[[ BuildDashboard() — cria o CanvasGroup central, aura, scanline, header,
-  área de conteúdo, sidebar e camada de notificações. ]]
+  área de conteúdo, sidebar, camada de notificações e botão de restaurar. ]]
 local function BuildDashboard()
     Dashboard = New("CanvasGroup", {
         Name = "Dashboard",
-        BackgroundTransparency = 0,
+        -- O CanvasGroup em si é transparente: o fundo de vidro fica no filho
+        -- "DashboardBase" (UIGradient em CanvasGroup tinge os filhos em
+        -- alguns clientes e escurece toda a interface).
+        BackgroundTransparency = 1,
         BackgroundColor3 = Color3.new(1, 1, 1),
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.new(0.9, 0, 0.88, 0),
+        Size = UDim2.new(0.86, 0, 0.86, 0),
         BorderSizePixel = 0,
         ClipsDescendants = true,
+        -- Active = true: o próprio painel também absorve cliques em áreas vazias
+        -- (reforça o bloqueio modal junto com o InputBlocker).
+        Active = true,
         GroupTransparency = 1, -- invisível até a entrada (PlayDashboardEntrance)
         ZIndex = 10,
         Parent = RootLayer,
     })
     AddCorner(Dashboard, 16)
-    -- Base de vidro: gradiente de painel escuro semitransparente.
-    local baseGrad = ApplyGradient(Dashboard, "Panel", "Background2", 115)
-    baseGrad.Transparency = NumberSequence.new({
-        NumberSequenceKeypoint.new(0, 0.04),
-        NumberSequenceKeypoint.new(1, 0.1),
+
+    -- Base de vidro translúcida (Frame filho, ZIndex mais baixo): gradiente
+    -- escuro cuja transparência vem de CONFIG.Settings.PanelTransparency
+    -- (padrão 0.36 -> 64% de opacidade), deixando o mundo visível atrás.
+    DashboardBase = New("Frame", {
+        Name = "DashboardBase",
+        BackgroundTransparency = 0,
+        Size = UDim2.fromScale(1, 1),
+        BorderSizePixel = 0,
+        ZIndex = 1,
+        Parent = Dashboard,
     })
+    AddCorner(DashboardBase, 16)
+    ApplyGradient(DashboardBase, "Panel", "Background2", 115)
+    RegisterPanel(DashboardBase, 0)
 
     -- Borda iluminada + aura neon externa.
     DashboardStroke = StyleStroke(Dashboard, "Border", 1.2, 0.15)
     AttachAura(Dashboard, "Primary", 8, 0.9, 2)
+
+    -- Efeitos de fundo (brilhos pulsantes, grade e partículas) DENTRO do
+    -- painel, atrás do conteúdo. Nada de véu escuro em tela cheia.
+    BuildBackground()
 
     DashboardScale = New("UIScale", { Scale = 1, Parent = Dashboard })
 
@@ -4795,14 +5278,17 @@ local function BuildDashboard()
         NumberSequenceKeypoint.new(1, 1),
     }))
 
-    -- Linha de varredura (desce lentamente sobre o dashboard).
+    -- Linha de varredura: desce lentamente ATRÁS do conteúdo (ZIndex 2 fica
+    -- acima do DashboardBase/Background — ZIndex 1 — e abaixo do Header,
+    -- Sidebar, ContentArea e cartões/botões — ZIndex 3+). Assim ela nunca
+    -- sobrepõe visualmente botões, toggles ou textos.
     ScanLine = New("Frame", {
         Name = "ScanLine",
         BackgroundTransparency = 1,
         Position = UDim2.fromScale(0, -0.05),
         Size = UDim2.new(1, 0, 0, 52),
         BorderSizePixel = 0,
-        ZIndex = 32,
+        ZIndex = 2,
         Parent = Dashboard,
     })
     local scanTail = New("Frame", {
@@ -4857,6 +5343,121 @@ local function BuildDashboard()
         ZIndex = 45,
         Parent = Dashboard,
     })
+
+    -- Botão flutuante de restaurar (fica fora do Dashboard, em RootLayer).
+    BuildRestoreButton()
+end
+
+--[[
+  SetMinimized(minimized, instant?) -> boolean
+  Minimiza ou restaura o painel principal:
+    • minimizado: fecha dropdowns, esconde o Dashboard (fade + escala) e mostra
+      o botão flutuante "RestoreButton" no canto superior direito;
+    • restaurado: esconde o botão flutuante e traz o Dashboard de volta.
+  Só permite minimizar depois que o dashboard está pronto (State.Ready), para
+  não interferir na tela de carregamento. Com animações desligadas a troca é
+  imediata. Retorna true quando o estado foi aplicado.
+]]
+function SetMinimized(minimized, instant)
+    if not State.Alive or not Dashboard then
+        return false
+    end
+    minimized = minimized == true
+    if minimized and not State.Ready then
+        return false
+    end
+    if State.Minimized == minimized and RestoreButton and (RestoreButton.Visible == minimized) then
+        return true
+    end
+    State.Minimized = minimized
+    MinimizeState.Token = MinimizeState.Token + 1
+    local token = MinimizeState.Token
+
+    -- Cancela tweens anteriores dos controles de janela (evita conflito em
+    -- cliques muito rápidos entre minimizar e restaurar).
+    for i = #MinimizeState.Tweens, 1, -1 do
+        local tw = table.remove(MinimizeState.Tweens, i)
+        if tw and tw.Cancel then
+            pcall(function()
+                tw:Cancel()
+            end)
+        end
+    end
+
+    if CloseAllDropdowns then
+        CloseAllDropdowns()
+    end
+    -- Cancela qualquer arraste em andamento ao minimizar/restaurar.
+    DragState.Active = false
+    DragState.PointerType = nil
+
+    local animate = CONFIG.Animations.Enabled and not instant
+    local function track(tw)
+        if tw then
+            table.insert(MinimizeState.Tweens, tw)
+        end
+        return tw
+    end
+
+    if minimized then
+        if RestoreButton then
+            RestoreButton.Visible = true
+            if animate and RestoreScale then
+                RestoreScale.Scale = 0.82
+                track(Tween(RestoreScale, 0.32, { Scale = 1 }, Enum.EasingStyle.Back))
+            elseif RestoreScale then
+                RestoreScale.Scale = 1
+            end
+        end
+        if animate then
+            track(Tween(Dashboard, 0.24, { GroupTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In))
+            if DashboardScale then
+                track(Tween(DashboardScale, 0.24, { Scale = 0.94 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In))
+            end
+            local speed = math.max(0.1, CONFIG.Animations.Speed or 1)
+            task.delay(0.26 / speed, function()
+                if State.Alive and State.Minimized and MinimizeState.Token == token and Dashboard then
+                    Dashboard.Visible = false
+                    if InputBlocker then
+                        InputBlocker.Visible = false
+                    end
+                end
+            end)
+        else
+            Dashboard.GroupTransparency = 1
+            Dashboard.Visible = false
+            if DashboardScale then
+                DashboardScale.Scale = 0.94
+            end
+            if InputBlocker then
+                InputBlocker.Visible = false
+            end
+        end
+    else
+        if RestoreButton then
+            RestoreButton.Visible = false
+        end
+        if InputBlocker then
+            InputBlocker.Visible = true
+        end
+        Dashboard.Visible = true
+        if animate then
+            Dashboard.GroupTransparency = 1
+            if DashboardScale then
+                DashboardScale.Scale = 0.94
+            end
+            track(Tween(Dashboard, 0.30, { GroupTransparency = 0 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out))
+            if DashboardScale then
+                track(Tween(DashboardScale, 0.34, { Scale = 1 }, Enum.EasingStyle.Quart, Enum.EasingDirection.Out))
+            end
+        else
+            Dashboard.GroupTransparency = 0
+            if DashboardScale then
+                DashboardScale.Scale = 1
+            end
+        end
+    end
+    return true
 end
 
 --[[
@@ -4867,6 +5468,11 @@ end
 ]]
 function UpdateLayout()
     if not State.Alive or not Dashboard then
+        return
+    end
+    -- Proteção extra: se a construção do dashboard falhar/estiver incompleta,
+    -- não tenta reposicionar referências inexistentes.
+    if not (Header and HeaderTitle and HeaderSubtitle and HeaderDeco and ContentArea) then
         return
     end
     local vp = State.Viewport
@@ -4894,12 +5500,25 @@ function UpdateLayout()
         end
     end
 
-    -- Dimensões do dashboard (limitadas por MaxWidth / MaxHeight).
-    local margin = mode == "wide" and 24 or (mode == "compact" and 16 or 8)
-    local dw = math.min(ui.MaxWidth or 1520, vp.X - margin * 2)
-    local dh = math.min(ui.MaxHeight or 920, vp.Y - margin * 2)
+    -- Dimensões do dashboard: fração da área útil + limites MaxWidth/MaxHeight.
+    -- O painel NUNCA ocupa a tela toda: fica centralizado com margens visíveis
+    -- ao redor e se adapta a qualquer DPI (telas pequenas/DPI alta reduzem
+    -- proporcionalmente; telas grandes/DPI baixa param em MaxWidth x MaxHeight).
+    local fracW, fracH, minMargin
+    if mode == "wide" then
+        fracW, fracH, minMargin = 0.86, 0.86, 14
+    elseif mode == "compact" then
+        fracW, fracH, minMargin = 0.88, 0.86, 12
+    else
+        fracW, fracH, minMargin = 0.95, 0.88, 6
+    end
+    local dw = math.floor(math.min(ui.MaxWidth or 1320, vp.X * fracW, math.max(200, vp.X - minMargin * 2)))
+    local dh = math.floor(math.min(ui.MaxHeight or 800, vp.Y * fracH, math.max(160, vp.Y - minMargin * 2)))
+    dw = math.max(1, dw)
+    dh = math.max(1, dh)
     Dashboard.Size = UDim2.fromOffset(dw, dh)
-    Dashboard.Position = UDim2.fromScale(0.5, 0.5)
+    -- Centralizado + deslocamento do arraste (sempre dentro da tela).
+    ApplyDashboardPosition(dw, dh)
 
     -- Sidebar: coluna à esquerda (wide/compact) ou barra inferior (mobile).
     if Sidebar then
@@ -4922,16 +5541,38 @@ function UpdateLayout()
     -- Header e área de conteúdo.
     local headerH = mode == "wide" and 112 or (mode == "compact" and 104 or 126)
     local padX = mode == "wide" and 26 or (mode == "compact" and 20 or 16)
+    local hasSearch = SearchBox ~= nil and ui.ShowSearch ~= false
+    local searchW = mode == "wide" and 300 or 210
+    local minBtnSize = mode == "wide" and 44 or (mode == "compact" and 40 or 38)
+    local minBtnGap = 10
+    local reservedRight = minBtnSize + minBtnGap
+    if hasSearch and mode ~= "mobile" then
+        reservedRight = reservedRight + searchW + minBtnGap
+    end
     Header.Position = UDim2.new(0, sidebarW, 0, 0)
     Header.Size = UDim2.new(1, -sidebarW, 0, headerH)
 
     HeaderTitle.Position = UDim2.new(0, padX, 0, mode == "mobile" and 14 or 22)
     HeaderTitle.TextSize = mode == "wide" and 30 or (mode == "compact" and 25 or 22)
-    HeaderTitle.Size = UDim2.new(1, -(padX * 2), 0, mode == "mobile" and 30 or 38)
+    HeaderTitle.Size = UDim2.new(1, -(padX + reservedRight + 20), 0, mode == "mobile" and 30 or 38)
     HeaderSubtitle.Position = UDim2.new(0, padX + 2, 0, mode == "mobile" and 44 or 61)
+    HeaderSubtitle.Size = UDim2.new(1, -(padX + reservedRight + 14), 0, 16)
     HeaderSubtitle.Visible = true
     HeaderDeco.Position = UDim2.new(0, padX, 1, -6)
     HeaderDeco.Size = UDim2.new(1, -padX * 2, 0, 16)
+
+    -- Botão de minimizar: à esquerda da busca (wide/compact) ou no topo à
+    -- direita (mobile, onde a busca ocupa a linha de baixo do header).
+    if MinimizeButton then
+        local minTop = mode == "wide" and 24 or (mode == "compact" and 18 or 12)
+        local minRight = padX
+        if hasSearch and mode ~= "mobile" then
+            minRight = padX + searchW + minBtnGap
+        end
+        MinimizeButton.AnchorPoint = Vector2.new(1, 0)
+        MinimizeButton.Position = UDim2.new(1, -minRight, 0, minTop)
+        MinimizeButton.Size = UDim2.fromOffset(minBtnSize, minBtnSize)
+    end
 
     if SearchBox then
         local sb = SearchBox.Root
@@ -4943,8 +5584,17 @@ function UpdateLayout()
         else
             sb.AnchorPoint = Vector2.new(1, 0)
             sb.Position = UDim2.new(1, -padX, 0, mode == "wide" and 24 or 18)
-            sb.Size = UDim2.fromOffset(mode == "wide" and 300 or 210, mode == "wide" and 44 or 40)
+            sb.Size = UDim2.fromOffset(searchW, mode == "wide" and 44 or 40)
         end
+    end
+
+    -- Botão flutuante de restaurar (quando minimizado).
+    if RestoreButton then
+        local rbW = mode == "mobile" and 174 or (mode == "compact" and 196 or 214)
+        local rbH = mode == "mobile" and 42 or 46
+        local rbInset = mode == "mobile" and 10 or 16
+        RestoreButton.Size = UDim2.fromOffset(rbW, rbH)
+        RestoreButton.Position = UDim2.new(1, -rbInset, 0, rbInset)
     end
 
     local bottomPad = (mode == "mobile" and hasSidebar) and ((ui.MobileBarHeight or 66) + 6) or 14
@@ -5012,6 +5662,8 @@ end
   A sidebar segue a referência 2: painel escuro translúcido à esquerda, marca
   no topo ("GUI" + ícone) e itens de navegação com ícone + rótulo, indicador
   neon no item ativo (barra ciano + brilho + fundo em gradiente).
+  O fundo translúcido usa RegisterPanel(Sidebar, 0.20) e deixa o mundo visível
+  atrás do vidro.
 
   Modos de layout:
     wide    : coluna de 224px com ícone + rótulo.
@@ -5046,6 +5698,8 @@ function BuildSidebar()
         Parent = Dashboard,
     })
     BindTheme(Sidebar, "BackgroundColor3", "Background2")
+    -- Vidro translúcido: participa do ajuste global de transparência.
+    RegisterPanel(Sidebar, 0.20)
 
     -- Véu de vidro vertical (dá o tom de painel translúcido).
     local sheen = New("Frame", {
@@ -5053,9 +5707,9 @@ function BuildSidebar()
         BorderSizePixel = 0, Active = false, ZIndex = 5, Parent = Sidebar,
     })
     ApplyGradient(sheen, "PanelHighlight", "Panel", 90, NumberSequence.new({
-        NumberSequenceKeypoint.new(0, 0.5),
-        NumberSequenceKeypoint.new(0.5, 0.78),
-        NumberSequenceKeypoint.new(1, 0.9),
+        NumberSequenceKeypoint.new(0, 0.62),
+        NumberSequenceKeypoint.new(0.5, 0.84),
+        NumberSequenceKeypoint.new(1, 0.94),
     }))
 
     -- Divisor luminoso entre a sidebar e o conteúdo.
@@ -5346,7 +6000,7 @@ function BuildTabView(tabId)
         end
     else
         local missing = CreateText({
-            Parent = page, Style = "Small", Color = "TextMuted", Wrapped = true,
+            Parent = page, Style = "Small", Color = "TextDim", Wrapped = true,
             Text = "Nenhum construtor registrado em Builders['" .. tostring(tabDef.Build) .. "'].",
         })
         missing.LayoutOrder = 1
@@ -5651,7 +6305,7 @@ Builders.Dashboard = function(page, ctx)
     ApplyGradient(legendDot, "Primary", "Electric", 45)
     local legendText = CreateText({
         Parent = legend, Text = "TRÁFEGO DE DADOS (UNIDADES ARBITRÁRIAS)", Style = "Caption",
-        Color = "TextMuted", Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None,
+        Color = "TextDim", Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None,
         Size = UDim2.new(1, -20, 1, 0), Position = UDim2.new(0, 16, 0, 0), TextSize = 10,
     })
     legendText.TextYAlignment = Enum.TextYAlignment.Center
@@ -5663,7 +6317,7 @@ Builders.Dashboard = function(page, ctx)
 
     local chartNote = CreateText({
         Parent = chartContent, Text = "* Valores fictícios gerados apenas para demonstração visual.",
-        Style = "Caption", Color = "TextMuted", Wrapped = true, Auto = false,
+        Style = "Caption", Color = "TextDim", Wrapped = true, Auto = false,
         AutoSize = Enum.AutomaticSize.None, Size = UDim2.new(1, 0, 0, 16), LayoutOrder = 3, TextSize = 10,
     })
     chartNote.TextTruncate = Enum.TextTruncate.AtEnd
@@ -5747,7 +6401,7 @@ Builders.Dashboard = function(page, ctx)
     end
     local divider = CreateDivider({ Parent = statContent, Text = "RESUMO", LayoutOrder = 10 })
     local summary = CreateText({
-        Parent = statContent, Style = "Small", Color = "TextSecondary", Wrapped = true,
+        Parent = statContent, Style = "Small", Color = "TextSoft", Wrapped = true,
         Text = "Todos os módulos operando dentro dos parâmetros esperados. Os valores acima são fictícios e servem apenas para demonstrar os componentes.",
         LayoutOrder = 11,
     })
@@ -5789,7 +6443,7 @@ Builders.Dashboard = function(page, ctx)
         title.TextTruncate = Enum.TextTruncate.AtEnd
 
         local time = CreateText({
-            Parent = row, Text = item.Time, Style = "Caption", Color = "TextMuted", Align = "Right",
+            Parent = row, Text = item.Time, Style = "Caption", Color = "TextDim", Align = "Right",
             Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None, TextSize = 11,
             Size = UDim2.new(0, 74, 1, 0), Position = UDim2.new(1, -12, 0, 0),
         })
@@ -5841,7 +6495,7 @@ local function ShowcaseCard(grid, addItem, title, description)
     addItem(card)
     card.Parent = grid
     local desc = CreateText({
-        Parent = content, Text = description, Style = "Caption", Color = "TextMuted",
+        Parent = content, Text = description, Style = "Caption", Color = "TextDim",
         Wrapped = true, Auto = false, AutoSize = Enum.AutomaticSize.None, TextSize = 11,
         Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 0), Name = "ShowcaseDesc",
     })
@@ -5910,14 +6564,29 @@ Builders.Components = function(page, ctx)
         Padding = UDim.new(0, 8), Parent = tgContent,
     })
     local toggleDefs = {
-        { Text = "Notificações", Default = true },
+        -- "Notificações" é uma configuração REAL: desliga/religa Notify()
+        -- globalmente (CONFIG.Notifications.Enabled) e fecha as notificações
+        -- abertas ao desativar. Também aparece na aba Configurações.
+        { Text = "Notificações", Default = CONFIG.Notifications.Enabled ~= false, Key = "NotificationsEnabled" },
         { Text = "Sons da interface", Default = false },
         { Text = "Modo turista", Default = false },
     }
     for i, def in ipairs(toggleDefs) do
-        CreateToggle({
+        local tg
+        tg = CreateToggle({
             Parent = tgContent, Text = def.Text, Default = def.Default, LayoutOrder = i,
             Callback = function(on)
+                if def.Key then
+                    ApplySetting(def.Key, on)
+                    if on then
+                        Notify({
+                            Title = "Notificações ativadas",
+                            Description = "As notificações voltaram a ser exibidas.",
+                            Duration = 2.6, Type = "Success",
+                        })
+                    end
+                    return
+                end
                 Notify({
                     Title = "Toggle: " .. def.Text,
                     Description = on and "Estado alterado para ATIVADO." or "Estado alterado para DESATIVADO.",
@@ -5925,6 +6594,13 @@ Builders.Components = function(page, ctx)
                 })
             end,
         })
+        if def.Key then
+            RegisterSettingControl(def.Key, {
+                Set = function(v)
+                    tg.Set(v == true, true)
+                end,
+            })
+        end
     end
 
     local cbCard, cbContent = CreateCard({ Parent = selGrid, Title = "Checkboxes", Subtitle = "SELEÇÃO MÚLTIPLA" })
@@ -6008,7 +6684,7 @@ Builders.Components = function(page, ctx)
     ddCard.Size = UDim2.new(1, 0, 0, 168)
     add4(ddCard)
     local ddValue = CreateText({
-        Parent = ddContent, Style = "Caption", Color = "TextMuted", Wrapped = false, Auto = false,
+        Parent = ddContent, Style = "Caption", Color = "TextDim", Wrapped = false, Auto = false,
         AutoSize = Enum.AutomaticSize.None, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.new(0, 0, 0, 46), Name = "SelectedValue",
     })
     ddValue.TextYAlignment = Enum.TextYAlignment.Center
@@ -6056,9 +6732,8 @@ Builders.Components = function(page, ctx)
     end
 end
 
--- Encaminhamentos para a seção 15 (SETTINGS SYSTEM), usados pelas abas 4 e 5.
-local ApplySetting
-local RegisterSettingControl
+-- Encaminhamento para a seção 15 (SETTINGS SYSTEM), usado pela aba 5.
+-- (ApplySetting e RegisterSettingControl são declarados na seção 3.)
 local BuildSettingsTabContent
 
 --[[
@@ -6159,14 +6834,14 @@ Builders.Typography = function(page, ctx)
         })
         local sample = CreateText({
             Parent = row, Text = def.Text, Style = def.Style, TextSize = def.TextSize,
-            Color = def.Style == "Code" and "Primary" or (def.Style == "Caption" and "TextMuted" or (def.Style == "Small" and "TextSecondary" or "Text")),
+            Color = def.Style == "Code" and "Primary" or (def.Style == "Caption" and "TextDim" or (def.Style == "Small" and "TextSoft" or "Text")),
             Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None,
             Size = UDim2.new(0.68, 0, 1, 0), Position = UDim2.new(0, 0, 0, 0), Name = "Sample",
         })
         sample.TextYAlignment = Enum.TextYAlignment.Center
         sample.TextTruncate = Enum.TextTruncate.AtEnd
         local meta = CreateText({
-            Parent = row, Text = def.Meta, Style = "Caption", Color = "TextMuted", Align = "Right",
+            Parent = row, Text = def.Meta, Style = "Caption", Color = "TextDim", Align = "Right",
             Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None, TextSize = 10,
             Size = UDim2.new(0.3, 0, 1, 0), Position = UDim2.new(0.7, 0, 0, 0), Name = "Meta",
         })
@@ -6198,7 +6873,8 @@ Builders.Typography = function(page, ctx)
         { Key = "Primary", Name = "Primary" }, { Key = "Accent", Name = "Accent" },
         { Key = "Success", Name = "Success" }, { Key = "Warning", Name = "Warning" },
         { Key = "Error", Name = "Error" }, { Key = "Info", Name = "Info" },
-        { Key = "Text", Name = "Text" }, { Key = "TextMuted", Name = "Muted" },
+        { Key = "Text", Name = "Text" }, { Key = "TextSoft", Name = "TextSoft" },
+        { Key = "TextDim", Name = "TextDim" },
     }
     for _, item in ipairs(paletteKeys) do
         local holder = New("Frame", { Name = "Swatch_" .. item.Name, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0) })
@@ -6224,7 +6900,7 @@ Builders.Typography = function(page, ctx)
     })
     styleGrid.LayoutOrder = 2
     addStyle(CreateText({ Text = "Negrito", Style = "Body", Bold = true, Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None, Size = UDim2.new(1, 0, 1, 0) }))
-    addStyle(CreateText({ Text = "Itálico", Style = "Body", Italic = true, Color = "TextSecondary", Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None, Size = UDim2.new(1, 0, 1, 0) }))
+    addStyle(CreateText({ Text = "Itálico", Style = "Body", Italic = true, Color = "TextSoft", Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None, Size = UDim2.new(1, 0, 1, 0) }))
     addStyle(CreateText({ Text = "codigo_inline()", Style = "Code", Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None, Size = UDim2.new(1, 0, 1, 0) }))
     addStyle(CreateText({ Text = "RichText: <b>Bold</b> + <i>Italic</i>", Style = "Small", RichText = true, Wrapped = false, Auto = false, AutoSize = Enum.AutomaticSize.None, Size = UDim2.new(1, 0, 1, 0) }))
     for _, child in ipairs(styleGrid:GetChildren()) do
@@ -6341,7 +7017,7 @@ Builders.Slides = function(page, ctx)
     end
     local numCaption = CreateText({
         Parent = numContent, Text = "Use os atalhos ou arraste o slider — o valor acima acompanha em tempo real.",
-        Style = "Caption", Color = "TextMuted", Wrapped = true, Auto = false,
+        Style = "Caption", Color = "TextDim", Wrapped = true, Auto = false,
         AutoSize = Enum.AutomaticSize.None, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 120), TextSize = 10,
     })
     numCaption.TextTruncate = Enum.TextTruncate.AtEnd
@@ -6414,7 +7090,7 @@ Builders.Slides = function(page, ctx)
     end
     local glowNote = CreateText({
         Parent = glowContent, Text = "As mudanças afetam bordas, auras e pulsos de toda a interface imediatamente.",
-        Style = "Caption", Color = "TextMuted", Wrapped = true, Auto = false,
+        Style = "Caption", Color = "TextDim", Wrapped = true, Auto = false,
         AutoSize = Enum.AutomaticSize.None, Size = UDim2.new(1, 0, 0, 26), Position = UDim2.new(0, 0, 0, 122), TextSize = 10,
     })
     glowNote.TextTruncate = Enum.TextTruncate.AtEnd
@@ -6448,7 +7124,7 @@ Builders.Slides = function(page, ctx)
     progBar.Set(35, false)
     local progCaption = CreateText({
         Parent = progContent, Text = "O slider controla a barra de progresso animada em tempo real.",
-        Style = "Caption", Color = "TextMuted", Wrapped = true, Auto = false,
+        Style = "Caption", Color = "TextDim", Wrapped = true, Auto = false,
         AutoSize = Enum.AutomaticSize.None, Size = UDim2.new(1, 0, 0, 26), Position = UDim2.new(0, 0, 0, 120), TextSize = 10,
     })
     progCaption.TextTruncate = Enum.TextTruncate.AtEnd
@@ -6511,7 +7187,7 @@ Builders.Slides = function(page, ctx)
         })
         title.TextYAlignment = Enum.TextYAlignment.Center
         local desc = CreateText({
-            Parent = tile, Text = def.Desc, Style = "Small", Color = "TextSecondary", Wrapped = true,
+            Parent = tile, Text = def.Desc, Style = "Small", Color = "TextSoft", Wrapped = true,
             Auto = false, AutoSize = Enum.AutomaticSize.None, Size = UDim2.new(1, -94, 0, 44),
             Position = UDim2.new(0, 78, 0, 48), TextSize = 12, Name = "Desc",
         })
@@ -6541,7 +7217,7 @@ Builders.Slides = function(page, ctx)
 
     local slideNote = CreateText({
         Parent = slideContent, Text = "Três painéis deslizam horizontalmente conforme o slider — ou automaticamente com a reprodução ligada.",
-        Style = "Caption", Color = "TextMuted", Wrapped = true, Auto = false,
+        Style = "Caption", Color = "TextDim", Wrapped = true, Auto = false,
         AutoSize = Enum.AutomaticSize.None, Size = UDim2.new(1, 0, 0, 28), Position = UDim2.new(0, 0, 0, 242), TextSize = 10,
     })
     slideNote.TextTruncate = Enum.TextTruncate.AtEnd
@@ -6768,7 +7444,7 @@ function RenderMarkdown(parent, markdown)
             Name = "Paragraph",
             Text = formatInline(raw),
             Style = "Body",
-            Color = "TextSecondary",
+            Color = "TextSoft",
             RichText = true,
             Wrapped = true,
             TextSize = 14,
@@ -6807,7 +7483,7 @@ function RenderMarkdown(parent, markdown)
                 Name = "Content",
                 Text = formatInline(raw),
                 Style = "Body",
-                Color = "TextSecondary",
+                Color = "TextSoft",
                 RichText = true,
                 Wrapped = true,
                 TextSize = 14,
@@ -6830,7 +7506,7 @@ function RenderMarkdown(parent, markdown)
                 Name = "Content",
                 Text = formatInline(raw),
                 Style = "Body",
-                Color = "TextSecondary",
+                Color = "TextSoft",
                 RichText = true,
                 Wrapped = true,
                 TextSize = 14,
@@ -6880,7 +7556,7 @@ function RenderMarkdown(parent, markdown)
             ZIndex = 2,
             Parent = box,
         })
-        BindTheme(code, "TextColor3", "TextSecondary")
+        BindTheme(code, "TextColor3", "TextSoft")
         return box
     end
 
@@ -6970,6 +7646,10 @@ end
     • Fecha sozinha ao fim da duração ou pelo botão X.
     • Pilha vertical automática; ao fechar, as demais deslizam para cima.
     • Respeita CONFIG.Notifications.MaxVisible (as mais antigas dão lugar).
+    • Respeita CONFIG.Notifications.Enabled: com false, Notify() retorna nil e
+      nenhuma notificação é exibida (pode ser alternado em tempo real com
+      NeonUI.ApplySetting("NotificationsEnabled", false) ou pelos toggles
+      "Notificações" das abas Componentes/Configurações).
     • Respeita CONFIG.Animations.Enabled (sem animação: aparece/some na hora).
 
   Exemplo:
@@ -6983,14 +7663,33 @@ end
 
 local ActiveNotifications = {}
 
+--[[ CloseAllNotifications(instant?) — fecha todas as notificações abertas.
+  Usado ao desligar as notificações (ApplySetting "NotificationsEnabled") e
+  disponível para uso interno. Com instant = true a remoção é imediata. ]]
+function CloseAllNotifications(instant)
+    local list = {}
+    for _, entry in ipairs(ActiveNotifications) do
+        table.insert(list, entry)
+    end
+    for _, entry in ipairs(list) do
+        if entry.Dismiss then
+            entry.Dismiss(instant == true)
+        end
+    end
+end
+
 function Notify(opts)
+    local cfg = CONFIG.Notifications or {}
+    -- Notificações desligadas nas configurações: não cria nada.
+    if cfg.Enabled == false then
+        return nil
+    end
     if not State.Alive or not NotificationLayer or not NotificationLayer.Parent then
         return nil
     end
     if type(opts) ~= "table" then
         opts = { Description = tostring(opts) }
     end
-    local cfg = CONFIG.Notifications or {}
     local maxVisible = math.max(1, cfg.MaxVisible or 5)
     local duration = tonumber(opts.Duration) or cfg.DefaultDuration or 4
     if duration < 0.5 then
@@ -7127,6 +7826,7 @@ function Notify(opts)
     -- Tempo restante + pausa ao passar o mouse.
     control.SetProgress(1)
     local elapsed = 0
+    local sinceUpdate = 0
     local heartbeat
     heartbeat = RunService.Heartbeat:Connect(function(dt)
         if not State.Alive or entry.Closing or not root.Parent then
@@ -7140,8 +7840,13 @@ function Notify(opts)
             return
         end
         elapsed = elapsed + dt
-        local remaining = Clamp(1 - elapsed / duration, 0, 1)
-        control.SetProgress(remaining)
+        sinceUpdate = sinceUpdate + dt
+        -- Otimização: a barrinha de progresso é atualizada a ~20 Hz (mais que
+        -- suficiente para uma animação suave) em vez de em todo frame.
+        if sinceUpdate >= 0.05 or elapsed >= duration then
+            sinceUpdate = 0
+            control.SetProgress(Clamp(1 - elapsed / duration, 0, 1))
+        end
         if elapsed >= duration then
             if heartbeat then
                 heartbeat:Disconnect()
@@ -7186,6 +7891,7 @@ end
     "PanelTransparency"  (0 .. 0.8)        transparência dos painéis de vidro
     "AnimationSpeed"     (0.25 .. 3)       velocidade das animações (1 = padrão)
     "Particles"          (bool)            partículas holográficas de fundo
+    "NotificationsEnabled" (bool)          liga/desliga TODAS as notificações
     "Theme"              (string)          troca o tema via SetTheme()
 
   Como funciona:
@@ -7229,6 +7935,8 @@ local function GetSettingValue(name)
         return CONFIG.Animations.Speed or 1
     elseif name == "Particles" then
         return CONFIG.Animations.Particles == true
+    elseif name == "NotificationsEnabled" then
+        return CONFIG.Notifications.Enabled ~= false
     elseif name == "Theme" then
         return GetTheme()
     end
@@ -7308,6 +8016,12 @@ function ApplySetting(name, value)
         CONFIG.Animations.Speed = Clamp(tonumber(value) or 1, 0.25, 3)
     elseif name == "Particles" then
         CONFIG.Animations.Particles = value == true
+    elseif name == "NotificationsEnabled" then
+        CONFIG.Notifications.Enabled = value == true
+        -- Ao desativar, fecha na hora as notificações que já estão na tela.
+        if not CONFIG.Notifications.Enabled and CloseAllNotifications then
+            CloseAllNotifications(true)
+        end
     elseif name == "Theme" then
         if not SetTheme(tostring(value)) then
             return false
@@ -7336,6 +8050,8 @@ local function RestoreDefaults()
     local settings = FACTORY_DEFAULTS.Settings or {}
     CONFIG.Settings.PanelTransparency = settings.PanelTransparency or 0
     CONFIG.Settings.GlowIntensity = settings.GlowIntensity or 1
+    local notif = FACTORY_DEFAULTS.Notifications or {}
+    CONFIG.Notifications.Enabled = notif.Enabled ~= false
     RefreshLook()
     SyncSettingControls()
 end
@@ -7348,6 +8064,9 @@ local function SetTitle(title)
     CONFIG.Title = title
     if HeaderTitle then
         HeaderTitle.Text = title
+    end
+    if RestoreTitleLabel then
+        RestoreTitleLabel.Text = title
     end
     return title
 end
@@ -7368,7 +8087,8 @@ function BuildSettingsTabContent(page, ctx)
     })
     local grid1, addGrid1 = CreateGrid(body1, {
         Columns = { wide = 2, compact = 2, mobile = 1 },
-        CellHeight = 208,
+        -- 4 interruptores empilhados (Animações, Neon, Partículas e Notificações).
+        CellHeight = 252,
         Gap = 14,
     })
     add1(grid1)
@@ -7388,6 +8108,7 @@ function BuildSettingsTabContent(page, ctx)
         { Key = "AnimationsEnabled", Text = "Animações da interface", Default = CONFIG.Animations.Enabled },
         { Key = "GlowEnabled", Text = "Efeitos neon (glow)", Default = CONFIG.Animations.Glow },
         { Key = "Particles", Text = "Partículas de fundo", Default = CONFIG.Animations.Particles },
+        { Key = "NotificationsEnabled", Text = "Notificações", Default = CONFIG.Notifications.Enabled ~= false },
     }
     for i, def in ipairs(swDefs) do
         local tg = CreateToggle({
@@ -7433,7 +8154,7 @@ function BuildSettingsTabContent(page, ctx)
     local themeNote = CreateText({
         Parent = themeContent,
         Style = "Caption",
-        Color = "TextMuted",
+        Color = "TextDim",
         Wrapped = true,
         Auto = false,
         AutoSize = Enum.AutomaticSize.None,
@@ -7503,7 +8224,7 @@ function BuildSettingsTabContent(page, ctx)
             Parent = content,
             Text = o.Note,
             Style = "Caption",
-            Color = "TextMuted",
+            Color = "TextDim",
             Wrapped = true,
             Auto = false,
             AutoSize = Enum.AutomaticSize.None,
@@ -7611,12 +8332,13 @@ function BuildSettingsTabContent(page, ctx)
             Notify({
                 Title = "Configurações Atuais",
                 Description = string.format(
-                    "Tema: %s | Animações: %s | Neon: %s | Brilho: %d%% | Partículas: %s",
+                    "Tema: %s | Animações: %s | Neon: %s | Brilho: %d%% | Partículas: %s | Notificações: %s",
                     GetTheme(),
                     flag(CONFIG.Animations.Enabled),
                     flag(CONFIG.Animations.Glow),
                     Round((CONFIG.Settings.GlowIntensity or 1) * 100),
-                    flag(CONFIG.Animations.Particles)
+                    flag(CONFIG.Animations.Particles),
+                    flag(CONFIG.Notifications.Enabled ~= false)
                 ),
                 Duration = 4.5,
                 Type = "Information",
@@ -7644,6 +8366,7 @@ function BuildSettingsTabContent(page, ctx)
 - `NeonUI.SelectTab("Tab3")` abre uma aba pelo Id
 - `NeonUI.SetTitle("Meu Painel")` altera o título do cabeçalho
 - `NeonUI.ApplySetting("GlowIntensity", 1.5)` ajusta o brilho em tempo real
+- `NeonUI.ApplySetting("NotificationsEnabled", false)` desliga as notificações
 - `NeonUI.RefreshLook()` reaplica transparência e brilho
 - `NeonUI.Destroy()` encerra tudo com limpeza de conexões e tweens]])
 
@@ -7679,7 +8402,11 @@ function DestroyUI()
     State.Ready = false
     State.Loaded = false
     State.Loading = false
+    State.Minimized = false
+    State.PanelOffset = Vector2.new(0, 0)
     State.ActiveTab = nil
+    MinimizeState.Token = MinimizeState.Token + 1
+    table.clear(MinimizeState.Tweens)
 
     -- 1) Tweens ativos.
     for tween, conn in pairs(ActiveTweens) do
@@ -7772,6 +8499,12 @@ function DestroyUI()
     ContentArea = nil
     LoadingRoot = nil
     ScanLine = nil
+    MinimizeButton = nil
+    MinimizeButtonStroke = nil
+    RestoreButton = nil
+    RestoreScale = nil
+    RestoreTitleLabel = nil
+    InputBlocker = nil
 
     if Loading then
         Loading.Root = nil
@@ -7789,34 +8522,2921 @@ end
 --[[
   Ordem de inicialização:
     1. Cria o ScreenGui e as camadas (RootLayer + OverlayLayer).
-    2. Lê o ViewportSize da câmera e acompanha redimensionamentos.
-    3. Constrói fundo, dashboard (header + sidebar + conteúdo) e views das abas.
+    2. Mede a ÁREA ÚTIL da tela (Gui.AbsoluteSize, já descontando a barra
+       superior do Roblox e respeitando o DPI do aparelho) e acompanha
+       redimensionamentos; se AbsoluteSize ainda não estiver disponível, usa
+       camera.ViewportSize como reserva.
+    3. Constrói o dashboard (fundo interno + header + sidebar + conteúdo) e
+       as views das abas.
     4. Registra ouvintes de layout (tela de carregamento inclusa).
     5. Calcula o layout inicial, aplica a aparência e abre a primeira aba.
     6. Inicia o loop ambiente e dispara a tela de carregamento (ou pula, se
        CONFIG.Loading.Enabled == false).
     7. Expõe a API pública em _G.NeonUI e a retorna.
 
+  SOBRE O INSET E O DPI:
+    • IgnoreGuiInset = false faz o ScreenGui começar ABAIXO da barra superior
+      do Roblox — o header nunca fica escondido atrás dela, em nenhum DPI.
+    • O layout usa a área útil (Gui.AbsoluteSize) e frações (~86%..95%) com
+      limites MaxWidth/MaxHeight; por isso o painel nunca cobre a tela toda e
+      se adapta tanto a DPI alta (área lógica menor) quanto a DPI baixa.
+
   API PÚBLICA (_G.NeonUI):
     NeonUI.Version
     NeonUI.Config                         (tabela CONFIG)
-    NeonUI.State                          (estado: Alive, Ready, ActiveTab...)
+    NeonUI.State                          (estado: Alive, Ready, ActiveTab, Minimized...)
     NeonUI.Notify({ Title, Description, Duration, Type })
     NeonUI.SetTheme(nome) / GetTheme() / GetThemes()
     NeonUI.SetTitle(texto)
     NeonUI.SelectTab(id)
+    NeonUI.Minimize() / Restore() / ToggleMinimize() / IsMinimized()
     NeonUI.ApplySetting(nome, valor) / RefreshLook()
     NeonUI.Destroy()
 ]]
+
+local Nebul4 = (function()
+--================================================================================
+-- NEBUL4 CORE  —  motor de recursos (inserido antes da inicialização do NeonUI)
+--================================================================================
+--[[
+  Combina:
+    • FFH4X RAGE  → ESP, Hitbox Expander, utilidades, Anticheat Tester
+    • TrollPass   → Pass Spy + fake purchase via hook __namecall
+    • Dump do jogo → remotes, luvas, arena, trolls, shop, ragdoll, hit effect
+  Um único hook __namecall é compartilhado entre Pass Spy e Remote Spy.
+]]
+
+local Nebul4 = {}
+local N = {
+    alive = true,
+    stopped = false,
+    started = false,
+    cfg = {
+        -- Visual
+        espEnabled = false, espBox = true, espName = true, espDistance = true,
+        espHealthBar = true, espGlove = true, espHighlight = true, espTracer = false,
+        espSkeleton = false, espTeamCheck = true, espRgb = false, espMaxDist = 0,
+        espColor = "Vermelho",
+        fullbright = false, nightvision = false,
+        -- Combate
+        hitboxEnabled = false, hitboxSize = 10, hitboxPart = "Todas",
+        hitboxTransparency = 80, hitboxRgb = false, hitboxTeamCheck = true,
+        slapAura = false, slapAuraInterval = 0.08, slapAuraRange = 0, slapAuraAim = true,
+        autoAbility = false, autoAbilityInterval = 3,
+        antiRagdoll = false, antiBlocker = false,
+        -- Utilidades
+        speedEnabled = false, speedMult = 2, bunnyHop = false, infiniteJump = false,
+        noclip = false, antiAfk = false, zoom = false,
+        tpTarget = nil,
+        acTester = false,
+        remoteSpy = false,
+        -- AutoFarm
+        farmEnabled = false, farmTarget = nil, farmDelay = 0.12, farmSlaps = 2,
+        -- Trolls
+        trollAction = "Freeze", trollTarget = "Todos (ALL)",
+        -- Passes
+        passSpy = false, passAutoFake = true, fakeKind = "Gamepass", fakeItem = nil,
+        -- Config
+        watermark = false,
+    },
+    ui = {},
+    controls = {},
+    conns = {},
+    itemByLabel = {},
+}
+
+-- Serviços ---------------------------------------------------------------------
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
+local SoundService = game:GetService("SoundService")
+local UserInputService = game:GetService("UserInputService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local Workspace = game:GetService("Workspace")
+
+-- Itens conhecidos (ShopConfig + produtos extras do dump) -----------------------
+local KNOWN_ITEMS = {
+    { name = "VIP",           id = 1669982740, kind = "Gamepass" },
+    { name = "StrongerSlaps", id = 1661705764, kind = "Gamepass" },
+    { name = "FasterSlaps",   id = 1661031905, kind = "Gamepass" },
+    { name = "DoubleCoins",   id = 1663991060, kind = "Gamepass" },
+    { name = "67Slap",        id = 1669793062, kind = "Gamepass" },
+    { name = "MegaFireSlap",  id = 1670060871, kind = "Gamepass" },
+    { name = "RainbowSlap",   id = 1670146520, kind = "Gamepass" },
+    { name = "BigSlap",       id = 1669750903, kind = "Gamepass" },
+    { name = "VoidSlap",      id = 1669960887, kind = "Gamepass" },
+    { name = "Coin1",         id = 3511672675, kind = "Product" },
+    { name = "Coin2",         id = 3511672917, kind = "Product" },
+    { name = "Coin3",         id = 3511673096, kind = "Product" },
+    { name = "Coin4",         id = 3511673181, kind = "Product" },
+    { name = "Coin5",         id = 3511673281, kind = "Product" },
+    { name = "Aura1",         id = 3511671897, kind = "Product" },
+    { name = "Aura2",         id = 3511672004, kind = "Product" },
+    { name = "Aura3",         id = 3511672097, kind = "Product" },
+    { name = "Aura4",         id = 3511672316, kind = "Product" },
+    { name = "Aura5",         id = 3511672411, kind = "Product" },
+    { name = "StarterPack",   id = 3557260082, kind = "Product" },
+    { name = "Revenge",       id = 3557260580, kind = "Product" },
+}
+local KNOWN_BY_ID = {}
+local KNOWN_LABELS = {}
+for _, it in ipairs(KNOWN_ITEMS) do
+    KNOWN_BY_ID[it.id] = it
+    local label = string.format("%s — %d (%s)", it.name, it.id, it.kind)
+    N.itemByLabel[label] = it
+    table.insert(KNOWN_LABELS, label)
+end
+
+-- Helpers genéricos -------------------------------------------------------------
+local function R(name)
+    local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+    if remotes then
+        return remotes:FindFirstChild(name)
+    end
+    return nil
+end
+
+local function toast(kind, title, text, duration)
+    if not N.alive then return end
+    pcall(Notify, {
+        Title = title or "Nebul4",
+        Description = text or "",
+        Type = kind or "Information",
+        Duration = duration or 4,
+    })
+end
+
+local NOTIFIED = {}
+local function toastOnce(key, kind, title, text, duration)
+    if NOTIFIED[key] then return end
+    NOTIFIED[key] = true
+    toast(kind, title, text, duration)
+end
+
+local function isTeammate(pl)
+    local myTeam = LocalPlayer.Team
+    return myTeam ~= nil and pl.Team ~= nil and pl.Team == myTeam
+end
+
+local function getLocalChar()
+    return LocalPlayer.Character
+end
+
+local function getLocalHum()
+    local char = LocalPlayer.Character
+    return char and char:FindFirstChildOfClass("Humanoid") or nil
+end
+
+local function getLocalRoot()
+    local char = LocalPlayer.Character
+    return char and char:FindFirstChild("HumanoidRootPart") or nil
+end
+
+local function getLocalTool()
+    local char = LocalPlayer.Character
+    if char then
+        local tool = char:FindFirstChildOfClass("Tool")
+        if tool then return tool end
+    end
+    local bp = LocalPlayer:FindFirstChildOfClass("Backpack")
+    if bp then
+        return bp:FindFirstChildOfClass("Tool")
+    end
+    return nil
+end
+
+local function getLocalStat(name)
+    local ls = LocalPlayer:FindFirstChild("leaderstats")
+    local v = ls and ls:FindFirstChild(name)
+    if v and (v:IsA("IntValue") or v:IsA("NumberValue")) then
+        return v.Value
+    end
+    return nil
+end
+
+local function getLocalPlaytime()
+    local hs = LocalPlayer:FindFirstChild("HiddenStats")
+    local v = hs and hs:FindFirstChild("Playtime")
+    if v and (v:IsA("IntValue") or v:IsA("NumberValue")) then
+        return v.Value
+    end
+    return nil
+end
+
+local function getPlayerGloveFast(pl)
+    local sv = pl:FindFirstChild("SelectedGlove")
+    if sv and sv:IsA("StringValue") and sv.Value ~= "" then
+        return sv.Value
+    end
+    local char = pl.Character
+    local tool = char and char:FindFirstChildOfClass("Tool")
+    if tool then
+        return tool.Name
+    end
+    return "Default"
+end
+
+local function getGloveKey()
+    local key = getPlayerGloveFast(LocalPlayer)
+    if key == "" then key = "Default" end
+    return key
+end
+
+local function fmtNum(n)
+    local s = tostring(math.floor(tonumber(n) or 0))
+    local out = s
+    while true do
+        local formatted, k = string.gsub(out, "^(-?%d+)(%d%d%d)", "%1.%2")
+        out = formatted
+        if k == 0 then break end
+    end
+    return out
+end
+
+local function desiredWalkSpeed()
+    if N.cfg.speedEnabled then
+        return 16 * (tonumber(N.cfg.speedMult) or 2)
+    end
+    return 16
+end
+
+local function setToggleSilently(key, value)
+    local ctrl = N.controls[key]
+    if ctrl and ctrl.Set then
+        pcall(ctrl.Set, value == true, true)
+    end
+end
+
+local function hasDrawingAPI()
+    return type(Drawing) == "table" and type(Drawing.new) == "function"
+end
+
+local function hasHookAPI()
+    return type(hookmetamethod) == "function" and type(getnamecallmethod) == "function"
+end
+
+local function identifyExecutor()
+    if type(identifyexecutor) == "function" then
+        local ok, name, ver = pcall(identifyexecutor)
+        if ok and name then
+            return tostring(name) .. (ver and (" " .. tostring(ver)) or "")
+        end
+    end
+    return "Desconhecido (mobile)"
+end
+
+N.executor = identifyExecutor()
+
+-- Assets (Avatar / Banner) ------------------------------------------------------
+local ASSET_CACHE = {}
+local function tryFileAsset(paths, outName)
+    if ASSET_CACHE[outName] ~= nil then
+        return ASSET_CACHE[outName] or nil
+    end
+    local result = nil
+    if type(getcustomasset) == "function" then
+        if type(readfile) == "function" and type(writefile) == "function" then
+            for _, p in ipairs(paths) do
+                local ok, data = pcall(readfile, p)
+                if ok and type(data) == "string" and #data > 0 then
+                    local out = outName .. ".webp"
+                    local wok = pcall(writefile, out, data)
+                    if wok then
+                        local gok, url = pcall(getcustomasset, out)
+                        if gok and type(url) == "string" and url ~= "" then
+                            result = url
+                            break
+                        end
+                    end
+                end
+            end
+        end
+        if not result then
+            for _, p in ipairs(paths) do
+                local gok, url = pcall(getcustomasset, p)
+                if gok and type(url) == "string" and url ~= "" then
+                    result = url
+                    break
+                end
+            end
+        end
+    end
+    ASSET_CACHE[outName] = result or false
+    return result
+end
+
+local function getAvatarImage()
+    local url = tryFileAsset({
+        "/sdcard/Download/Arquivos/Avatar.png",
+        "/sdcard/Downloads/Arquivos/Avatar.png",
+        "/storage/emulated/0/Download/Arquivos/Avatar.png",
+    }, "nebul4_avatar")
+    return url or "rbxthumb://type=AvatarHeadShot&id=3552133515&w=420&h=420"
+end
+
+local function getBannerImage()
+    local url = tryFileAsset({
+        "/sdcard/Download/Arquivos/banner.png",
+        "/sdcard/Downloads/Arquivos/banner.png",
+        "/storage/emulated/0/Download/Arquivos/banner.png",
+    }, "nebul4_banner")
+    return url or "rbxthumb://type=GameIcon&id=118889111240517&w=512&h=512"
+end
+
+--================================================================================
+-- ESP (estilo RAGE, com luva equipada e barra de vida em vez de números de HP)
+--================================================================================
+local ESP_COLORS = {
+    ["Vermelho"] = Color3.fromRGB(255, 60, 60),
+    ["Verde"]    = Color3.fromRGB(70, 255, 120),
+    ["Azul"]     = Color3.fromRGB(70, 150, 255),
+    ["Ciano"]    = Color3.fromRGB(60, 230, 255),
+    ["Amarelo"]  = Color3.fromRGB(255, 220, 70),
+    ["Roxo"]     = Color3.fromRGB(180, 100, 255),
+    ["Rosa"]     = Color3.fromRGB(255, 110, 190),
+    ["Laranja"]  = Color3.fromRGB(255, 150, 60),
+    ["Branco"]   = Color3.fromRGB(245, 245, 245),
+}
+local ESP_COLOR_NAMES = { "Vermelho", "Verde", "Azul", "Ciano", "Amarelo", "Roxo", "Rosa", "Laranja", "Branco" }
+
+local ESP = { objects = {}, visible = 0, dirty = false, hasDrawing = hasDrawingAPI() }
+
+local function newDrawing(class, props)
+    if not ESP.hasDrawing then return nil end
+    local ok, d = pcall(Drawing.new, class)
+    if not ok or not d then return nil end
+    if props then
+        for k, v in pairs(props) do
+            pcall(function() d[k] = v end)
+        end
+    end
+    pcall(function() d.Visible = false end)
+    return d
+end
+
+local function createESPObject(pl)
+    local o = { drawings = { joints = {} }, highlight = nil }
+    if ESP.hasDrawing then
+        local d = o.drawings
+        d.box = newDrawing("Square", { Thickness = 1.5, Filled = false, Color = Color3.fromRGB(255, 60, 60), Transparency = 1 })
+        d.healthBg = newDrawing("Rectangle", { Filled = true, Color = Color3.fromRGB(0, 0, 0), Transparency = 0.35 })
+        d.healthFill = newDrawing("Rectangle", { Filled = true, Color = Color3.fromRGB(80, 255, 120), Transparency = 1 })
+        d.name = newDrawing("Text", { Size = 14, Center = true, Outline = true, OutlineColor = Color3.new(0, 0, 0), Color = Color3.new(1, 1, 1), Font = 2, Transparency = 1, Text = "" })
+        d.glove = newDrawing("Text", { Size = 12, Center = true, Outline = true, OutlineColor = Color3.new(0, 0, 0), Color = Color3.fromRGB(90, 230, 255), Font = 2, Transparency = 1, Text = "" })
+        d.dist = newDrawing("Text", { Size = 12, Center = true, Outline = true, OutlineColor = Color3.new(0, 0, 0), Color = Color3.fromRGB(220, 225, 240), Font = 2, Transparency = 1, Text = "" })
+        d.tracer = newDrawing("Line", { Thickness = 1.5, Color = Color3.fromRGB(255, 60, 60), Transparency = 1 })
+    end
+    ESP.objects[pl] = o
+    return o
+end
+
+local function hideESPObject(o)
+    if not o then return end
+    for k, d in pairs(o.drawings) do
+        if k == "joints" then
+            for _, line in ipairs(d) do
+                if line then pcall(function() line.Visible = false end) end
+            end
+        elseif d then
+            pcall(function() d.Visible = false end)
+        end
+    end
+    if o.highlight then
+        pcall(function() o.highlight.Enabled = false end)
+    end
+end
+
+local function removeESPObject(o)
+    if not o then return end
+    for k, d in pairs(o.drawings) do
+        if k == "joints" then
+            for _, line in ipairs(d) do
+                if line then pcall(function() line:Remove() end) end
+            end
+        elseif d then
+            pcall(function() d:Remove() end)
+        end
+    end
+    if o.highlight then
+        pcall(function() o.highlight:Destroy() end)
+    end
+end
+
+local function clearESPObjects()
+    for pl, o in pairs(ESP.objects) do
+        removeESPObject(o)
+        ESP.objects[pl] = nil
+    end
+    ESP.visible = 0
+    ESP.dirty = false
+end
+
+local function updateESP()
+    if not ESP.hasDrawing then return end
+
+    if not N.cfg.espEnabled then
+        if ESP.dirty then
+            for _, o in pairs(ESP.objects) do
+                hideESPObject(o)
+            end
+            ESP.visible = 0
+            ESP.dirty = false
+        end
+        return
+    end
+
+    ESP.dirty = true
+    local cam = Workspace.CurrentCamera
+    if not cam then return end
+    local vp = cam.ViewportSize
+    local centerX, bottomY = vp.X * 0.5, vp.Y
+    local rgb = Color3.fromHSV((os.clock() * 0.3) % 1, 1, 1)
+    local col = N.cfg.espRgb and rgb or (ESP_COLORS[N.cfg.espColor] or ESP_COLORS["Vermelho"])
+    local maxDist = tonumber(N.cfg.espMaxDist) or 0
+    local count = 0
+    local seen = {}
+
+    for _, pl in ipairs(Players:GetPlayers()) do
+        if pl ~= LocalPlayer and not (N.cfg.espTeamCheck and isTeammate(pl)) then
+            local char = pl.Character
+            local hum = char and char:FindFirstChildOfClass("Humanoid")
+            local root = char and char:FindFirstChild("HumanoidRootPart")
+            if char and hum and root and hum.Health > 0 then
+                local dist = (root.Position - cam.CFrame.Position).Magnitude
+                if maxDist <= 0 or dist <= maxDist then
+                    local o = ESP.objects[pl]
+                    if not o then o = createESPObject(pl) end
+                    seen[pl] = true
+
+                    local topPos = root.Position + Vector3.new(0, 3.2, 0)
+                    local botPos = root.Position + Vector3.new(0, -3.2, 0)
+                    local topS, topOn = cam:WorldToViewportPoint(topPos)
+                    local botS, botOn = cam:WorldToViewportPoint(botPos)
+                    local height = math.abs(botS.Y - topS.Y)
+                    local width = math.max(height * 0.6, 4)
+                    local left = topS.X - width * 0.5
+                    local top = math.min(topS.Y, botS.Y)
+                    local bottom = math.max(topS.Y, botS.Y)
+                    local onScreen = (topOn or botOn) and (topS.Z > 0) and (botS.Z > 0)
+                        and (bottom > 0) and (top < vp.Y) and (left < vp.X) and (left + width > 0) and height >= 6
+
+                    if onScreen then
+                        count = count + 1
+                        local d = o.drawings
+                        if d.box then
+                            d.box.Position = Vector2.new(left, top)
+                            d.box.Size = Vector2.new(width, height)
+                            d.box.Color = col
+                            d.box.Transparency = 1
+                            d.box.Visible = N.cfg.espBox == true
+                        end
+                        if d.healthBg and d.healthFill then
+                            local show = N.cfg.espHealthBar == true
+                            local ratio = math.clamp(hum.Health / math.max(hum.MaxHealth, 1), 0, 1)
+                            local barX = left - 6
+                            local barW = 4
+                            d.healthBg.Position = Vector2.new(barX, top)
+                            d.healthBg.Size = Vector2.new(barW, height)
+                            d.healthBg.Color = Color3.fromRGB(10, 10, 10)
+                            d.healthBg.Transparency = 0.35
+                            d.healthBg.Visible = show
+                            local fh = math.max(1, height * ratio)
+                            d.healthFill.Position = Vector2.new(barX, top + (height - fh))
+                            d.healthFill.Size = Vector2.new(barW, fh)
+                            if ratio > 0.5 then
+                                d.healthFill.Color = Color3.fromRGB(70, 255, 120)
+                            elseif ratio > 0.25 then
+                                d.healthFill.Color = Color3.fromRGB(255, 210, 60)
+                            else
+                                d.healthFill.Color = Color3.fromRGB(255, 70, 70)
+                            end
+                            d.healthFill.Transparency = 1
+                            d.healthFill.Visible = show
+                        end
+                        if d.name then
+                            d.name.Text = (pl.DisplayName ~= "" and pl.DisplayName or pl.Name)
+                            d.name.Position = Vector2.new(topS.X, top - 18)
+                            d.name.Color = col
+                            d.name.Transparency = 1
+                            d.name.Visible = N.cfg.espName == true
+                        end
+                        if d.glove then
+                            d.glove.Text = "Luva: " .. getPlayerGloveFast(pl)
+                            d.glove.Position = Vector2.new(topS.X, top - 34)
+                            d.glove.Color = N.cfg.espRgb and col or Color3.fromRGB(95, 235, 255)
+                            d.glove.Transparency = 1
+                            d.glove.Visible = N.cfg.espGlove == true
+                        end
+                        if d.dist then
+                            d.dist.Text = string.format("%d studs", math.floor(dist + 0.5))
+                            d.dist.Position = Vector2.new(topS.X, bottom + 4)
+                            d.dist.Color = Color3.fromRGB(220, 225, 240)
+                            d.dist.Transparency = 1
+                            d.dist.Visible = N.cfg.espDistance == true
+                        end
+                        if d.tracer then
+                            d.tracer.From = Vector2.new(centerX, bottomY)
+                            d.tracer.To = Vector2.new(topS.X, bottom)
+                            d.tracer.Color = col
+                            d.tracer.Transparency = 1
+                            d.tracer.Thickness = 1.5
+                            d.tracer.Visible = N.cfg.espTracer == true
+                        end
+
+                        -- Skeleton (linhas dos Motor6D)
+                        local idx = 0
+                        if N.cfg.espSkeleton then
+                            for _, m in ipairs(char:GetDescendants()) do
+                                if m:IsA("Motor6D") and m.Part0 and m.Part1 and m.Part0:IsA("BasePart") and m.Part1:IsA("BasePart") then
+                                    local p0, on0 = cam:WorldToViewportPoint(m.Part0.Position)
+                                    local p1, on1 = cam:WorldToViewportPoint(m.Part1.Position)
+                                    if on0 and on1 and p0.Z > 0 and p1.Z > 0 then
+                                        idx = idx + 1
+                                        local line = d.joints[idx]
+                                        if not line then
+                                            line = newDrawing("Line", { Thickness = 1, Color = col })
+                                            d.joints[idx] = line
+                                        end
+                                        if line then
+                                            line.From = Vector2.new(p0.X, p0.Y)
+                                            line.To = Vector2.new(p1.X, p1.Y)
+                                            line.Color = col
+                                            line.Transparency = 1
+                                            line.Thickness = 1
+                                            line.Visible = true
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                        for i = idx + 1, #d.joints do
+                            if d.joints[i] then d.joints[i].Visible = false end
+                        end
+
+                        -- Highlight 3D
+                        if N.cfg.espHighlight then
+                            local hl = o.highlight
+                            if not hl or hl.Parent ~= char then
+                                if hl then pcall(function() hl:Destroy() end) end
+                                hl = Instance.new("Highlight")
+                                hl.Name = "Nebul4_ESP"
+                                hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                                hl.FillTransparency = 0.72
+                                hl.OutlineTransparency = 0.05
+                                hl.Parent = char
+                                o.highlight = hl
+                            end
+                            hl.FillColor = col
+                            hl.OutlineColor = col
+                            hl.Enabled = true
+                        elseif o.highlight then
+                            o.highlight.Enabled = false
+                        end
+                    else
+                        hideESPObject(o)
+                    end
+                else
+                    local o = ESP.objects[pl]
+                    if o then hideESPObject(o) end
+                end
+            else
+                local o = ESP.objects[pl]
+                if o then hideESPObject(o) end
+            end
+        else
+            local o = ESP.objects[pl]
+            if o then hideESPObject(o) end
+        end
+    end
+
+    ESP.visible = count
+    for pl, o in pairs(ESP.objects) do
+        if not pl.Parent then
+            removeESPObject(o)
+            ESP.objects[pl] = nil
+        elseif not seen[pl] then
+            hideESPObject(o)
+        end
+    end
+end
+
+local function onESPToggle(on)
+    if on and not ESP.hasDrawing then
+        toast("Error", "ESP", "Drawing API indisponível neste executor. O ESP 2D não pode ser exibido.", 5)
+        return
+    end
+    if not on then
+        clearESPObjects()
+    end
+end
+
+--================================================================================
+-- HITBOX EXPANDER (snapshot único + restauração completa, estilo RAGE)
+--================================================================================
+local Hitbox = { snaps = {}, active = false }
+
+local function hitboxMatch(partName, mode)
+    if mode == "Todas" then
+        return true
+    elseif mode == "Cabeça" then
+        return partName == "Head"
+    elseif mode == "Torso" then
+        return partName == "Torso" or partName == "UpperTorso" or partName == "LowerTorso"
+    elseif mode == "HRP" then
+        return partName == "HumanoidRootPart"
+    elseif mode == "Braços" then
+        return string.find(partName, "Arm") ~= nil or string.find(partName, "Hand") ~= nil
+    elseif mode == "Pernas" then
+        return string.find(partName, "Leg") ~= nil or string.find(partName, "Foot") ~= nil
+    end
+    return false
+end
+
+local function restoreHitboxSnap(snap)
+    if not snap then return end
+    for part, o in pairs(snap.parts) do
+        if part and part.Parent then
+            pcall(function()
+                part.Size = o.Size
+                part.Transparency = o.Transparency
+                part.Color = o.Color
+                part.Material = o.Material
+                part.CanCollide = o.CanCollide
+                part.Massless = o.Massless
+            end)
+        end
+    end
+    for handle, o in pairs(snap.accs) do
+        if handle and handle.Parent then
+            pcall(function()
+                handle.Transparency = o.Transparency
+                handle.CanCollide = o.CanCollide
+            end)
+        end
+    end
+    if snap.neck and snap.neck.Parent and snap.neckC1 then
+        pcall(function() snap.neck.C1 = snap.neckC1 end)
+    end
+end
+
+local function makeHitboxSnap(char)
+    if not char then return nil end
+    local snap = { char = char, parts = {}, accs = {}, mode = nil, appliedSize = nil }
+    for _, d in ipairs(char:GetChildren()) do
+        if d:IsA("BasePart") then
+            snap.parts[d] = {
+                Size = d.Size, Transparency = d.Transparency, Color = d.Color,
+                Material = d.Material, CanCollide = d.CanCollide, Massless = d.Massless,
+            }
+        elseif d:IsA("Accessory") then
+            local h = d:FindFirstChild("Handle")
+            if h and h:IsA("BasePart") then
+                snap.accs[h] = { Transparency = h.Transparency, CanCollide = h.CanCollide }
+            end
+        end
+    end
+    local torso = char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso")
+    local neck = torso and torso:FindFirstChild("Neck")
+    if neck and neck:IsA("Motor6D") then
+        snap.neck = neck
+        snap.neckC1 = neck.C1
+    end
+    return snap
+end
+
+local function restoreAllHitboxes()
+    for pl, snap in pairs(Hitbox.snaps) do
+        restoreHitboxSnap(snap)
+        Hitbox.snaps[pl] = nil
+    end
+end
+
+local function applyHitboxToPlayer(player)
+    local char = player.Character
+    if not char then return end
+    local snap = Hitbox.snaps[player]
+    if snap and (snap.char ~= char or snap.mode ~= N.cfg.hitboxPart) then
+        restoreHitboxSnap(snap)
+        Hitbox.snaps[player] = nil
+        snap = nil
+    end
+    if not snap then
+        snap = makeHitboxSnap(char)
+        if not snap then return end
+        snap.mode = N.cfg.hitboxPart
+        Hitbox.snaps[player] = snap
+    end
+
+    local mode = N.cfg.hitboxPart or "Todas"
+    local size = tonumber(N.cfg.hitboxSize) or 10
+    local transp = math.clamp((tonumber(N.cfg.hitboxTransparency) or 80) / 100, 0, 1)
+    local color = N.cfg.hitboxRgb and Color3.fromHSV((os.clock() * 0.25) % 1, 1, 1) or Color3.fromRGB(255, 45, 45)
+    local needResize = (snap.appliedSize ~= size)
+    local newSize = Vector3.new(size, size, size)
+
+    for part, _ in pairs(snap.parts) do
+        if part.Parent and hitboxMatch(part.Name, mode) then
+            if needResize then
+                local sz = (part.Name == "HumanoidRootPart") and newSize or (newSize * 0.8)
+                pcall(function()
+                    part.Size = sz
+                    part.CanCollide = false
+                    part.Massless = true
+                    part.Material = Enum.Material.Neon
+                end)
+            end
+            pcall(function()
+                part.Color = color
+                part.Transparency = transp
+            end)
+        end
+    end
+
+    if needResize then
+        if snap.neck and snap.neck.Parent then
+            pcall(function() snap.neck.C1 = CFrame.new(0, -(size * 0.8) / 2, 0) end)
+        end
+        local hideAcc = (mode == "Todas" or mode == "Cabeça")
+        for h, o in pairs(snap.accs) do
+            if h.Parent then
+                if hideAcc then
+                    pcall(function()
+                        h.Transparency = 1
+                        h.CanCollide = false
+                    end)
+                else
+                    pcall(function()
+                        h.Transparency = o.Transparency
+                        h.CanCollide = o.CanCollide
+                    end)
+                end
+            end
+        end
+        snap.appliedSize = size
+    end
+end
+
+local function updateHitbox()
+    if not N.cfg.hitboxEnabled then
+        if Hitbox.active then
+            Hitbox.active = false
+            restoreAllHitboxes()
+        end
+        return
+    end
+    Hitbox.active = true
+    for player, snap in pairs(Hitbox.snaps) do
+        if not player.Parent or snap.char ~= player.Character then
+            restoreHitboxSnap(snap)
+            Hitbox.snaps[player] = nil
+        end
+    end
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            if N.cfg.hitboxTeamCheck and isTeammate(player) then
+                local snap = Hitbox.snaps[player]
+                if snap then
+                    restoreHitboxSnap(snap)
+                    Hitbox.snaps[player] = nil
+                end
+            elseif player.Character then
+                applyHitboxToPlayer(player)
+            end
+        end
+    end
+end
+
+local function onHitboxToggle(on)
+    if not on then
+        restoreAllHitboxes()
+        Hitbox.active = false
+    end
+end
+
+--================================================================================
+-- ANTI-RAGDOLL (impede ficar ragdoll / voar após receber slap)
+--================================================================================
+local AR = { joints = {} }
+
+local function clearJointSnapshot()
+    table.clear(AR.joints)
+end
+
+local function enforceAntiRagdoll()
+    local char = LocalPlayer.Character
+    if not char then return end
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not hum or not root then return end
+
+    -- Snapshot contínuo das juntas (antes de qualquer ragdoll)
+    for _, m in pairs(char:GetDescendants()) do
+        if m:IsA("Motor6D") and m.Part0 and m.Part1 and m.Part0:IsA("BasePart") and m.Part1:IsA("BasePart") then
+            local s = AR.joints[m]
+            if not s then
+                s = {}
+                AR.joints[m] = s
+            end
+            s.p0 = m.Part0
+            s.p1 = m.Part1
+        end
+    end
+    for m in pairs(AR.joints) do
+        if not m.Parent then
+            AR.joints[m] = nil
+        end
+    end
+    if hum.Health <= 0 then return end
+
+    local folder = char:FindFirstChild("Ragdoll")
+    local state = nil
+    pcall(function() state = hum:GetState() end)
+    local ragdolled = hum.PlatformStand or folder ~= nil or state == Enum.HumanoidStateType.Physics
+    if not ragdolled then return end
+
+    if folder then
+        pcall(function() folder:Destroy() end)
+    end
+
+    -- Restaura juntas que tiveram Part0 removido pelo GloveRagdollModule
+    for m, s in pairs(AR.joints) do
+        if m.Parent then
+            if m.Part0 == nil then
+                local p0 = (s.p0 and s.p0.Parent) and s.p0 or (m.Parent:IsA("BasePart") and m.Parent or nil)
+                if p0 then pcall(function() m.Part0 = p0 end) end
+            end
+            if m.Part1 == nil and s.p1 then
+                pcall(function() m.Part1 = s.p1 end)
+            end
+        end
+    end
+
+    pcall(function()
+        hum.RequiresNeck = true
+        hum.PlatformStand = false
+        hum.AutoRotate = true
+        hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, true)
+        hum.WalkSpeed = desiredWalkSpeed()
+        hum.JumpPower = 50
+        root.CanCollide = (not N.cfg.noclip)
+        root.Anchored = false
+        root.AssemblyLinearVelocity = Vector3.zero
+        root.AssemblyAngularVelocity = Vector3.zero
+        hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+    end)
+end
+
+--================================================================================
+-- ANTI-BLOCKER (neutraliza HitEffectController: freeze, preto-e-branco, shake...)
+--================================================================================
+local AB = { untilT = 0, baseCF = nil, safeFov = 70, acc = 0 }
+
+local function neutralizeBlockEffects()
+    local cc = Lighting:FindFirstChild("HitEffect")
+    if cc and cc:IsA("ColorCorrectionEffect") then
+        if cc.Enabled then cc.Enabled = false end
+        if cc.Saturation ~= 0 then cc.Saturation = 0 end
+    end
+
+    local pg = LocalPlayer:FindFirstChildOfClass("PlayerGui")
+    if pg then
+        local cui = pg:FindFirstChild("CinematicUI")
+        if cui then pcall(function() cui:Destroy() end) end
+    end
+
+    for _, pl in ipairs(Players:GetPlayers()) do
+        if pl ~= LocalPlayer then
+            local ch = pl.Character
+            if ch then
+                for _, d in ipairs(ch:GetDescendants()) do
+                    if d:IsA("BillboardGui") and d.Name == "HitEffectOverhead" then
+                        pcall(function() d:Destroy() end)
+                    elseif d:IsA("BasePart") and d.Anchored then
+                        pcall(function() d.Anchored = false end)
+                    end
+                end
+            end
+        end
+    end
+
+    for _, s in ipairs(SoundService:GetChildren()) do
+        if s:IsA("Sound") then
+            local ok, playing = pcall(function() return s.IsPlaying end)
+            if ok and not playing then
+                local ok2, tp = pcall(function() return s.TimePosition end)
+                if ok2 and tp and tp > 0 then
+                    pcall(function() s:Resume() end)
+                end
+            end
+        end
+    end
+end
+
+local function blockerEffectActive()
+    local cc = Lighting:FindFirstChild("HitEffect")
+    if cc and cc:IsA("ColorCorrectionEffect") and cc.Enabled then return true end
+    local pg = LocalPlayer:FindFirstChildOfClass("PlayerGui")
+    if pg and pg:FindFirstChild("CinematicUI") then return true end
+    local cam = Workspace.CurrentCamera
+    if cam and AB.safeFov and math.abs(cam.FieldOfView - AB.safeFov) > 0.4 then return true end
+    return false
+end
+
+local function antiBlockerRender(dt)
+    if not N.cfg.antiBlocker then return end
+    local cam = Workspace.CurrentCamera
+    local now = os.clock()
+    if now >= AB.untilT and blockerEffectActive() then
+        AB.untilT = now + 0.35
+    end
+    if cam then
+        if now < AB.untilT then
+            local fov = AB.safeFov or 70
+            if math.abs(cam.FieldOfView - fov) > 0.01 then
+                cam.FieldOfView = fov
+            end
+            if AB.baseCF then
+                cam.CFrame = AB.baseCF
+            end
+        else
+            AB.baseCF = cam.CFrame
+            AB.safeFov = cam.FieldOfView
+        end
+    end
+    AB.acc = AB.acc + (dt or 0)
+    if AB.acc < 0.04 then return end
+    AB.acc = 0
+    neutralizeBlockEffects()
+end
+
+local function restoreAntiBlocker()
+    AB.untilT = 0
+    AB.baseCF = nil
+    AB.acc = 0
+    local cam = Workspace.CurrentCamera
+    if cam then AB.safeFov = cam.FieldOfView end
+end
+
+--================================================================================
+-- SLAP AURA + AIM ASSIST + AUTO HABILIDADE
+--================================================================================
+local Slap = { loopId = 0, abilityId = 0 }
+
+local function getNearestTarget(maxDist)
+    local root = getLocalRoot()
+    if not root then return nil end
+    local best, bestDist = nil, math.huge
+    for _, pl in ipairs(Players:GetPlayers()) do
+        if pl ~= LocalPlayer then
+            local ch = pl.Character
+            local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+            local hrp = ch and ch:FindFirstChild("HumanoidRootPart")
+            if hum and hrp and hum.Health > 0 then
+                local dist = (hrp.Position - root.Position).Magnitude
+                if (not maxDist or maxDist <= 0 or dist <= maxDist) and dist < bestDist then
+                    best, bestDist = pl, dist
+                end
+            end
+        end
+    end
+    return best
+end
+
+local function aimAtPlayer(target)
+    local root = getLocalRoot()
+    local ch = target and target.Character
+    local thrp = ch and ch:FindFirstChild("HumanoidRootPart")
+    if not root or not thrp then return end
+    local flat = Vector3.new(thrp.Position.X, root.Position.Y, thrp.Position.Z)
+    if (flat - root.Position).Magnitude > 0.05 then
+        pcall(function() root.CFrame = CFrame.lookAt(root.Position, flat) end)
+    end
+end
+
+local function startSlapAura()
+    Slap.loopId = Slap.loopId + 1
+    local id = Slap.loopId
+    task.spawn(function()
+        while N.alive and N.cfg.slapAura and Slap.loopId == id do
+            local ok, err = pcall(function()
+                local char = LocalPlayer.Character
+                local hum = char and char:FindFirstChildOfClass("Humanoid")
+                if hum and hum.Health > 0 then
+                    local tool = getLocalTool()
+                    if tool then
+                        if tool.Parent ~= char then
+                            pcall(function() hum:EquipTool(tool) end)
+                            task.wait(0.05)
+                        end
+                        if tool.Parent == char then
+                            if N.cfg.slapAuraAim then
+                                local target = getNearestTarget(tonumber(N.cfg.slapAuraRange) or 0)
+                                if target then aimAtPlayer(target) end
+                            end
+                            pcall(function() tool:Activate() end)
+                        end
+                    end
+                end
+            end)
+            if not ok and N.cfg.slapAura then
+                N.cfg.slapAura = false
+                setToggleSilently("slapAura", false)
+                toast("Error", "Slap Aura", "Erro no loop: " .. tostring(err), 5)
+            end
+            task.wait(math.clamp(tonumber(N.cfg.slapAuraInterval) or 0.08, 0.02, 1))
+        end
+    end)
+end
+
+local function onSlapAuraToggle(on)
+    if on then
+        startSlapAura()
+    end
+end
+
+local function startAutoAbility()
+    Slap.abilityId = Slap.abilityId + 1
+    local id = Slap.abilityId
+    task.spawn(function()
+        while N.alive and N.cfg.autoAbility and Slap.abilityId == id do
+            local ok, err = pcall(function()
+                local rem = R("UseAbility")
+                local key = getGloveKey()
+                if rem and rem:IsA("RemoteEvent") and key and key ~= "" and key ~= "Default" then
+                    rem:FireServer(key)
+                end
+            end)
+            if not ok and N.cfg.autoAbility then
+                N.cfg.autoAbility = false
+                setToggleSilently("autoAbility", false)
+                toast("Error", "Auto Habilidade", "Erro no loop: " .. tostring(err), 5)
+            end
+            task.wait(math.clamp(tonumber(N.cfg.autoAbilityInterval) or 3, 0.2, 30))
+        end
+    end)
+end
+
+local function onAutoAbilityToggle(on)
+    if on then
+        startAutoAbility()
+    end
+end
+
+--================================================================================
+-- AUTO FARM (seleciona alvo, calcula beira da arena, teleporta, encara e slapa)
+--================================================================================
+local Farm = { running = false, loopId = 0, engaged = false, kills0 = nil, bounds = nil, boundsAt = 0, lastOut = nil }
+
+local function boundsAccumulate(part, b)
+    local p = part.Position
+    local hs = part.Size * 0.5
+    b.minX = math.min(b.minX, p.X - hs.X)
+    b.maxX = math.max(b.maxX, p.X + hs.X)
+    b.minZ = math.min(b.minZ, p.Z - hs.Z)
+    b.maxZ = math.max(b.maxZ, p.Z + hs.Z)
+    b.found = true
+end
+
+local function getArenaBounds(force)
+    local now = os.clock()
+    if not force and Farm.bounds and (now - Farm.boundsAt) < 2 then
+        return Farm.bounds
+    end
+    Farm.boundsAt = now
+    local function finish(b)
+        if not b or not b.found then
+            Farm.bounds = nil
+            return nil
+        end
+        Farm.bounds = {
+            minX = b.minX, maxX = b.maxX, minZ = b.minZ, maxZ = b.maxZ,
+            cx = (b.minX + b.maxX) * 0.5, cz = (b.minZ + b.maxZ) * 0.5,
+        }
+        return Farm.bounds
+    end
+
+    -- 1) Preferência: piso dentro de Workspace.Arena (ignorando Spawns)
+    local arena = Workspace:FindFirstChild("Arena")
+    if arena then
+        local spawns = arena:FindFirstChild("Spawns")
+        local b = { minX = math.huge, minZ = math.huge, maxX = -math.huge, maxZ = -math.huge, found = false }
+        for _, part in ipairs(arena:GetDescendants()) do
+            if part:IsA("BasePart") and not (spawns and part:IsDescendantOf(spawns))
+                and part.Size.X >= 6 and part.Size.Z >= 6 then
+                boundsAccumulate(part, b)
+            end
+        end
+        local result = finish(b)
+        if result then return result end
+    end
+
+    -- 2) Piso da arena no Workspace (ex.: "stage floor part") ou maior piso plano fora do Lobby
+    local lobby = Workspace:FindFirstChild("Lobby")
+    local named = Workspace:FindFirstChild("stage floor part")
+    if named and named:IsA("BasePart") and named.Size.X >= 10 and named.Size.Z >= 10 then
+        local b = { minX = math.huge, minZ = math.huge, maxX = -math.huge, maxZ = -math.huge, found = false }
+        boundsAccumulate(named, b)
+        local result = finish(b)
+        if result then return result end
+    end
+
+    local bestPart, bestArea = nil, 0
+    for _, d in ipairs(Workspace:GetDescendants()) do
+        if d:IsA("BasePart") and d.Size.X >= 20 and d.Size.Z >= 20
+            and d.Size.Y <= math.min(d.Size.X, d.Size.Z) * 0.6
+            and not (lobby and d:IsDescendantOf(lobby)) then
+            local area = d.Size.X * d.Size.Z
+            if area > bestArea then
+                bestArea = area
+                bestPart = d
+            end
+        end
+    end
+    if bestPart then
+        local b = { minX = math.huge, minZ = math.huge, maxX = -math.huge, maxZ = -math.huge, found = false }
+        boundsAccumulate(bestPart, b)
+        return finish(b)
+    end
+    Farm.bounds = nil
+    return nil
+end
+
+-- Retorna a direção outward da beira mais próxima da posição
+local function arenaEdgeFor(bounds, pos)
+    if not bounds then return Vector3.new(0, 0, -1) end
+    local candidates = {
+        { dist = pos.X - bounds.minX, out = Vector3.new(-1, 0, 0) },
+        { dist = bounds.maxX - pos.X, out = Vector3.new(1, 0, 0) },
+        { dist = pos.Z - bounds.minZ, out = Vector3.new(0, 0, -1) },
+        { dist = bounds.maxZ - pos.Z, out = Vector3.new(0, 0, 1) },
+    }
+    local best = candidates[1]
+    for i = 2, #candidates do
+        if candidates[i].dist < best.dist then
+            best = candidates[i]
+        end
+    end
+    return best.out
+end
+
+local function refreshFarmStatus(extra)
+    local lbl = N.ui.farmStatus
+    if not (lbl and lbl.Parent) then return end
+    local bounds = Farm.bounds
+    local lines = {
+        "Estado: " .. (N.cfg.farmEnabled and "ATIVO" or "parado"),
+        "Alvo: " .. tostring(N.cfg.farmTarget or "—"),
+        "Kills agora: " .. tostring(getLocalStat("Kills") or 0) .. " • Kills no início: " .. tostring(Farm.kills0 or "—"),
+        "Arena: " .. (bounds and string.format("encontrada (X %.0f..%.0f • Z %.0f..%.0f)", bounds.minX, bounds.maxX, bounds.minZ, bounds.maxZ) or "não encontrada (modo alternativo)"),
+    }
+    if extra and extra ~= "" then
+        table.insert(lines, extra)
+    end
+    lbl.Text = table.concat(lines, "\n")
+end
+
+local function finishFarm(success, message)
+    N.cfg.farmEnabled = false
+    setToggleSilently("farmEnabled", false)
+    local targetName = tostring(N.cfg.farmTarget or "?")
+    if success then
+        toast("Success", "AutoFarm", message or ("Alvo eliminado: " .. targetName), 4.5)
+    else
+        toast("Warning", "AutoFarm", message or ("AutoFarm encerrado: " .. targetName), 4.5)
+    end
+    refreshFarmStatus(message)
+end
+
+local function farmLoop(id)
+    while N.alive and N.cfg.farmEnabled and Farm.loopId == id do
+        local ok, err = pcall(function()
+            local targetName = N.cfg.farmTarget
+            local target = targetName and Players:FindFirstChild(targetName)
+            if not target then
+                finishFarm(false, "AutoFarm: alvo não encontrado (saiu do jogo?).")
+                return
+            end
+
+            -- Confirmação de kill pelo leaderstats
+            local killsNow = tonumber(getLocalStat("Kills")) or 0
+            if Farm.kills0 and killsNow > Farm.kills0 then
+                finishFarm(true, string.format("Alvo eliminado! Kills: %d → %d", tonumber(Farm.kills0) or 0, killsNow))
+                return
+            end
+
+            local tchar = target.Character
+            local thum = tchar and tchar:FindFirstChildOfClass("Humanoid")
+            local thrp = tchar and tchar:FindFirstChild("HumanoidRootPart")
+            if not (thum and thrp and thum.Health > 0) then
+                if Farm.engaged then
+                    task.wait(0.25)
+                    local k2 = tonumber(getLocalStat("Kills")) or 0
+                    local tchar2 = target.Character
+                    local thum2 = tchar2 and tchar2:FindFirstChildOfClass("Humanoid")
+                    if (Farm.kills0 and k2 > Farm.kills0) or not (thum2 and thum2.Health > 0) then
+                        finishFarm(true, string.format("Alvo eliminado! Kills: %d", math.max(k2, killsNow)))
+                        return
+                    end
+                else
+                    task.wait(0.2)
+                    return
+                end
+            else
+                Farm.engaged = true
+                local lchar = LocalPlayer.Character
+                local lhum = lchar and lchar:FindFirstChildOfClass("Humanoid")
+                local lroot = lchar and lchar:FindFirstChild("HumanoidRootPart")
+                if lhum and lroot and lhum.Health > 0 then
+                    local bounds = getArenaBounds(false)
+                    local tool = getLocalTool()
+                    if tool and tool.Parent ~= lchar then
+                        pcall(function() lhum:EquipTool(tool) end)
+                        task.wait(0.05)
+                    end
+                    local slaps = math.clamp(math.floor(tonumber(N.cfg.farmSlaps) or 2), 1, 8)
+                    for _ = 1, slaps do
+                        if not (N.alive and N.cfg.farmEnabled and Farm.loopId == id) then break end
+                        local t2 = target.Character
+                        local thrp2 = t2 and t2:FindFirstChild("HumanoidRootPart")
+                        local lroot2 = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                        local lchar2 = LocalPlayer.Character
+                        local tool2 = lchar2 and lchar2:FindFirstChildOfClass("Tool")
+                        if thrp2 and lroot2 then
+                            local tp = thrp2.Position
+                            local out = arenaEdgeFor(bounds, tp)
+                            Farm.lastOut = out
+                            local ax = tp.X - out.X * 3.2
+                            local az = tp.Z - out.Z * 3.2
+                            if bounds then
+                                ax = math.clamp(ax, bounds.minX + 1.5, bounds.maxX - 1.5)
+                                az = math.clamp(az, bounds.minZ + 1.5, bounds.maxZ - 1.5)
+                            end
+                            local approach = Vector3.new(ax, tp.Y, az)
+                            local look = Vector3.new(tp.X + out.X * 12, tp.Y, tp.Z + out.Z * 12)
+                            pcall(function()
+                                lroot2.CFrame = CFrame.lookAt(approach, look)
+                                lroot2.AssemblyLinearVelocity = Vector3.zero
+                            end)
+                            if tool2 and tool2.Parent == lchar2 then
+                                pcall(function() tool2:Activate() end)
+                            end
+                        end
+                        task.wait(0.07)
+                    end
+                    -- Atualiza status periodicamente
+                    refreshFarmStatus(string.format("Última beira: %s • posição local X=%.1f Z=%.1f",
+                        tostring(Farm.lastOut), lroot.Position.X, lroot.Position.Z))
+                end
+            end
+        end)
+        if not ok then
+            N.cfg.farmEnabled = false
+            setToggleSilently("farmEnabled", false)
+            toast("Error", "AutoFarm", "Erro: " .. tostring(err), 5)
+            break
+        end
+        task.wait(math.clamp(tonumber(N.cfg.farmDelay) or 0.12, 0.05, 1))
+    end
+    Farm.running = false
+end
+
+local function onFarmToggle(on)
+    if on then
+        if not N.cfg.farmTarget or not Players:FindFirstChild(N.cfg.farmTarget) then
+            toast("Warning", "AutoFarm", "Selecione um alvo válido antes de ativar.", 4)
+            N.cfg.farmEnabled = false
+            setToggleSilently("farmEnabled", false)
+            return
+        end
+        toastOnce("farm_teleport_warn", "Warning", "AutoFarm", "Teletransporte ativo: o script vai mover seu personagem até o alvo. Use com cautela.", 4.5)
+        Farm.engaged = false
+        Farm.boundsAt = 0
+        getArenaBounds(true)
+        Farm.kills0 = tonumber(getLocalStat("Kills")) or 0
+        Farm.running = true
+        Farm.loopId = Farm.loopId + 1
+        refreshFarmStatus("AutoFarm iniciado. Procurando o alvo...")
+        task.spawn(farmLoop, Farm.loopId)
+    else
+        Farm.loopId = Farm.loopId + 1
+        Farm.engaged = false
+        refreshFarmStatus("AutoFarm parado.")
+    end
+end
+
+--================================================================================
+-- UTILIDADES (Speed, BunnyHop, InfiniteJump, NoClip, Anti-AFK, Zoom, Fullbright...)
+--================================================================================
+local Util = { fbOrig = nil, nvOrig = nil, nvEffect = nil, zoomOrig = nil }
+
+local function applyFullbright(on)
+    if on then
+        if not Util.fbOrig then
+            Util.fbOrig = {
+                Ambient = Lighting.Ambient,
+                Brightness = Lighting.Brightness,
+                FogEnd = Lighting.FogEnd,
+                ClockTime = Lighting.ClockTime,
+                GlobalShadows = Lighting.GlobalShadows,
+            }
+        end
+        Lighting.Ambient = Color3.fromRGB(178, 178, 178)
+        Lighting.Brightness = 2
+        Lighting.FogEnd = 100000
+        Lighting.ClockTime = 14
+        Lighting.GlobalShadows = false
+    else
+        local o = Util.fbOrig
+        if o then
+            pcall(function()
+                Lighting.Ambient = o.Ambient
+                Lighting.Brightness = o.Brightness
+                Lighting.FogEnd = o.FogEnd
+                Lighting.ClockTime = o.ClockTime
+                Lighting.GlobalShadows = o.GlobalShadows
+            end)
+            Util.fbOrig = nil
+        end
+    end
+end
+
+local function applyNightVision(on)
+    if on then
+        if not Util.nvOrig then
+            Util.nvOrig = {
+                Ambient = Lighting.Ambient,
+                Brightness = Lighting.Brightness,
+                FogEnd = Lighting.FogEnd,
+            }
+        end
+        local eff = Util.nvEffect
+        if not eff or not eff.Parent then
+            eff = Instance.new("ColorCorrectionEffect")
+            eff.Name = "Nebul4_NightVision"
+            eff.Parent = Lighting
+            Util.nvEffect = eff
+        end
+        eff.Brightness = 0.25
+        eff.Contrast = 0.4
+        eff.Saturation = -0.8
+        eff.TintColor = Color3.fromRGB(100, 255, 120)
+        Lighting.Brightness = 2
+        Lighting.FogEnd = 100000
+    else
+        if Util.nvEffect then
+            pcall(function() Util.nvEffect:Destroy() end)
+            Util.nvEffect = nil
+        end
+        local o = Util.nvOrig
+        if o then
+            pcall(function()
+                Lighting.Ambient = o.Ambient
+                Lighting.Brightness = o.Brightness
+                Lighting.FogEnd = o.FogEnd
+            end)
+            Util.nvOrig = nil
+        end
+    end
+end
+
+local function applyZoom(on)
+    if on then
+        if not Util.zoomOrig then
+            Util.zoomOrig = {
+                max = LocalPlayer.CameraMaxZoomDistance,
+                min = LocalPlayer.CameraMinZoomDistance,
+            }
+        end
+        pcall(function()
+            LocalPlayer.CameraMaxZoomDistance = 999
+            LocalPlayer.CameraMinZoomDistance = 0
+        end)
+    else
+        local o = Util.zoomOrig
+        if o then
+            pcall(function()
+                LocalPlayer.CameraMaxZoomDistance = o.max
+                LocalPlayer.CameraMinZoomDistance = o.min
+            end)
+            Util.zoomOrig = nil
+        end
+    end
+end
+
+local function restoreSpeed()
+    local hum = getLocalHum()
+    if hum then pcall(function() hum.WalkSpeed = 16 end) end
+end
+
+local function restoreNoClip()
+    local char = LocalPlayer.Character
+    if char then
+        for _, d in ipairs(char:GetDescendants()) do
+            if d:IsA("BasePart") then
+                pcall(function() d.CanCollide = true end)
+            end
+        end
+    end
+end
+
+local function updateSpeed()
+    if not N.cfg.speedEnabled then return end
+    local hum = getLocalHum()
+    if hum then
+        local target = desiredWalkSpeed()
+        if math.abs(hum.WalkSpeed - target) > 0.01 then
+            pcall(function() hum.WalkSpeed = target end)
+        end
+    end
+end
+
+local function updateNoClip()
+    if not N.cfg.noclip then return end
+    local char = LocalPlayer.Character
+    if char then
+        for _, d in ipairs(char:GetDescendants()) do
+            if d:IsA("BasePart") and d.CanCollide then
+                pcall(function() d.CanCollide = false end)
+            end
+        end
+    end
+end
+
+local function onStepped()
+    if not N.alive or not N.cfg.bunnyHop then return end
+    local hum = getLocalHum()
+    if hum and hum.FloorMaterial ~= Enum.Material.Air and hum.Health > 0 then
+        pcall(function() hum:ChangeState(Enum.HumanoidStateType.Jumping) end)
+    end
+end
+
+local function onJumpRequest()
+    if not N.alive or not N.cfg.infiniteJump then return end
+    local hum = getLocalHum()
+    if hum and hum.Health > 0 then
+        pcall(function() hum:ChangeState(Enum.HumanoidStateType.Jumping) end)
+    end
+end
+
+local function onIdled()
+    if not N.alive or not N.cfg.antiAfk then return end
+    pcall(function()
+        VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.Space, false, game)
+        task.wait(0.1)
+        VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.Space, false, game)
+    end)
+end
+
+local function teleportWarn()
+    toastOnce("teleport_warn", "Warning", "Teleporte", "Teletransporte em uso. Aviso exibido apenas uma vez por sessão.", 4)
+end
+
+local function teleportToPlayer(playerName)
+    local target = playerName and Players:FindFirstChild(playerName)
+    local lroot = getLocalRoot()
+    if not target or not lroot then return end
+    local tchar = target.Character
+    local thrp = tchar and tchar:FindFirstChild("HumanoidRootPart")
+    if not thrp then return end
+    teleportWarn()
+    local dest = thrp.CFrame * CFrame.new(0, 0, 3.5)
+    local ok = pcall(function()
+        lroot.CFrame = CFrame.lookAt(dest.Position, thrp.Position)
+        lroot.AssemblyLinearVelocity = Vector3.zero
+    end)
+    if not ok then
+        toast("Error", "Teleporte", "Não foi possível teleportar até " .. tostring(playerName) .. ".", 4)
+    end
+end
+
+local function teleportToArena()
+    local lroot = getLocalRoot()
+    if not lroot then return end
+    local arena = Workspace:FindFirstChild("Arena")
+    local spawns = arena and arena:FindFirstChild("Spawns")
+    local spots = {}
+    if spawns then
+        for _, p in ipairs(spawns:GetChildren()) do
+            if p:IsA("BasePart") then table.insert(spots, p) end
+        end
+    end
+    if #spots == 0 then
+        toast("Error", "Teleporte", "Nenhum ArenaSpawn encontrado em Workspace.Arena.Spawns.", 4)
+        return
+    end
+    teleportWarn()
+    local part = spots[math.random(1, #spots)]
+    pcall(function()
+        lroot.CFrame = part.CFrame + Vector3.new(0, 4.5, 0)
+        lroot.AssemblyLinearVelocity = Vector3.zero
+    end)
+end
+
+--================================================================================
+-- WATERMARK HUD (opcional)
+--================================================================================
+local WM = { gui = nil, label = nil, acc = 0, fps = 60 }
+
+local function setWatermark(on)
+    if on then
+        if WM.gui and WM.gui.Parent then return end
+        local parentGui = nil
+        if type(gethui) == "function" then
+            local ok, g = pcall(gethui)
+            if ok and g then parentGui = g end
+        end
+        if not parentGui then
+            parentGui = LocalPlayer:FindFirstChildOfClass("PlayerGui")
+        end
+        if not parentGui then return end
+        local gui = Instance.new("ScreenGui")
+        gui.Name = "Nebul4_Watermark"
+        gui.ResetOnSpawn = false
+        gui.IgnoreGuiInset = true
+        gui.DisplayOrder = 95
+        gui.Parent = parentGui
+
+        local lbl = Instance.new("TextLabel")
+        lbl.Name = "Watermark"
+        lbl.BackgroundColor3 = Color3.fromRGB(5, 8, 16)
+        lbl.BackgroundTransparency = 0.32
+        lbl.BorderSizePixel = 0
+        lbl.Size = UDim2.new(0, 390, 0, 28)
+        lbl.Position = UDim2.new(0, 10, 0, 32)
+        lbl.Font = Enum.Font.GothamBold
+        lbl.TextSize = 12
+        lbl.TextColor3 = Color3.fromRGB(90, 225, 255)
+        lbl.TextXAlignment = Enum.TextXAlignment.Left
+        lbl.Text = "Nebul4"
+        lbl.ZIndex = 2
+        lbl.Parent = gui
+        local pad = Instance.new("UIPadding")
+        pad.PaddingLeft = UDim.new(0, 10)
+        pad.Parent = lbl
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0, 6)
+        corner.Parent = lbl
+        local stroke = Instance.new("UIStroke")
+        stroke.Color = Color3.fromRGB(60, 200, 255)
+        stroke.Thickness = 1.2
+        stroke.Transparency = 0.35
+        stroke.Parent = lbl
+        WM.gui = gui
+        WM.label = lbl
+        WM.acc = 1
+    else
+        if WM.gui then
+            pcall(function() WM.gui:Destroy() end)
+        end
+        WM.gui = nil
+        WM.label = nil
+    end
+end
+
+local function updateWatermark(dt)
+    if not (N.cfg.watermark and WM.label and WM.label.Parent) then return end
+    dt = math.max(dt or 0.016, 0.001)
+    WM.fps = WM.fps * 0.9 + (1 / dt) * 0.1
+    WM.acc = WM.acc + dt
+    if WM.acc < 0.2 then return end
+    WM.acc = 0
+    WM.label.Text = string.format(
+        "Nebul4 • FPS %d • ESP %s • Slap %s • Hitbox %s • Farm %s",
+        math.floor(WM.fps + 0.5),
+        N.cfg.espEnabled and "ON" or "OFF",
+        N.cfg.slapAura and "ON" or "OFF",
+        N.cfg.hitboxEnabled and "ON" or "OFF",
+        N.cfg.farmEnabled and "ON" or "OFF"
+    )
+end
+
+--================================================================================
+-- HOOKS: Pass Spy + Remote Spy (um único dispatcher __namecall)
+--================================================================================
+local Spy = {
+    enabled = false,
+    passEnabled = false,
+    installed = false,
+    orig = nil,
+    logs = {},
+    count = 0,
+    dirty = false,
+    promptCount = 0,
+    lastPrompt = nil,
+    lastPromptKey = nil,
+    lastPromptT = 0,
+    lastManual = nil,
+}
+
+local PROMPT_METHODS = {
+    PromptGamePassPurchase = "Gamepass",
+    PromptProductPurchase = "Product",
+    PromptBundlePurchase = "Bundle",
+    PromptPurchase = "Purchase",
+}
+
+local function fakePurchase(kind, id)
+    local num = tonumber(id) or id
+    if kind == "Gamepass" then
+        MarketplaceService:SignalPromptGamePassPurchaseFinished(LocalPlayer, num, true)
+    elseif kind == "Product" then
+        MarketplaceService:SignalPromptProductPurchaseFinished(LocalPlayer.UserId, num, true)
+    elseif kind == "Bundle" then
+        MarketplaceService:SignalPromptBundlePurchaseFinished(LocalPlayer, num, true)
+    else
+        MarketplaceService:SignalPromptPurchaseFinished(LocalPlayer, num, true)
+    end
+    return true
+end
+
+local function refreshPassStatus()
+    local lbl = N.ui.passStatus
+    if not (lbl and lbl.Parent) then return end
+    local lp = Spy.lastPrompt
+    local last
+    if lp then
+        last = string.format("%s • ID %s • via %s • %s", tostring(lp.kind), tostring(lp.id), tostring(lp.method), tostring(lp.timeStr))
+    else
+        last = "nenhuma compra detectada ainda"
+    end
+    local lines = {
+        "Pass Spy: " .. (Spy.passEnabled and "ATIVO — aguardando Prompt*" or "desativado"),
+        "Última detecção: " .. last,
+        "Total detectado: " .. tostring(Spy.promptCount),
+        "Hook __namecall: " .. (Spy.installed and "instalado" or "não instalado"),
+    }
+    if Spy.lastManual then
+        table.insert(lines, "Último fake manual: " .. Spy.lastManual)
+    end
+    lbl.Text = table.concat(lines, "\n")
+end
+
+local function summarizeArg(v, depth)
+    local t = type(v)
+    if t == "string" then
+        if #v > 70 then
+            return string.format("%q", string.sub(v, 1, 70) .. "...")
+        end
+        return string.format("%q", v)
+    elseif t == "number" or t == "boolean" or t == "nil" then
+        return tostring(v)
+    elseif t == "Instance" then
+        return v.Name .. " (" .. v.ClassName .. ")"
+    elseif t == "Vector3" then
+        return string.format("Vector3(%.1f, %.1f, %.1f)", v.X, v.Y, v.Z)
+    elseif t == "table" then
+        if (depth or 0) >= 1 then return "{...}" end
+        local parts = {}
+        local n = 0
+        for k, val in pairs(v) do
+            n = n + 1
+            if n > 6 then
+                table.insert(parts, "...")
+                break
+            end
+            table.insert(parts, tostring(k) .. "=" .. summarizeArg(val, (depth or 0) + 1))
+        end
+        return "{" .. table.concat(parts, ", ") .. "}"
+    elseif t == "userdata" then
+        local ok, s = pcall(tostring, v)
+        return ok and s or "userdata"
+    end
+    return "<" .. t .. ">"
+end
+
+local function logRemoteCall(method, ...)
+    if not Spy.enabled then return end
+    local args = table.pack(...)
+    local self = args[1]
+    local name = "?"
+    if typeof(self) == "Instance" then
+        name = self.Name
+    else
+        name = tostring(self)
+    end
+    local parts = {}
+    for i = 2, args.n do
+        parts[#parts + 1] = summarizeArg(args[i], 0)
+    end
+    local entry = {
+        timeStr = os.date("%H:%M:%S"),
+        method = method,
+        target = name,
+        args = table.concat(parts, ", "),
+    }
+    table.insert(Spy.logs, entry)
+    if #Spy.logs > 120 then
+        table.remove(Spy.logs, 1)
+    end
+    Spy.count = Spy.count + 1
+    Spy.dirty = true
+end
+
+local function formatSpyLogs(limit, all)
+    local lines = {}
+    local start = 1
+    if not all and limit then
+        start = math.max(1, #Spy.logs - limit + 1)
+    end
+    for i = start, #Spy.logs do
+        local e = Spy.logs[i]
+        lines[#lines + 1] = string.format("[%s] %s %s(%s)", e.timeStr, e.method, e.target, e.args)
+    end
+    if #lines == 0 then
+        return "Nenhum evento capturado ainda."
+    end
+    return table.concat(lines, "\n")
+end
+
+local function refreshSpyLabel(force)
+    local lbl = N.ui.spyLog
+    if not (lbl and lbl.Parent) then return end
+    if not force and not Spy.dirty then return end
+    Spy.dirty = false
+    lbl.Text = formatSpyLogs(12, false)
+end
+
+local function classifyPromptKind(baseKind, id)
+    if baseKind ~= "Purchase" then
+        return baseKind
+    end
+    local item = KNOWN_BY_ID[tonumber(id) or -1]
+    if item then
+        return item.kind
+    end
+    return "Asset"
+end
+
+local function onPromptDetected(kind, id, method)
+    local key = tostring(kind) .. ":" .. tostring(id)
+    local now = os.clock()
+    if Spy.lastPromptKey == key and (now - Spy.lastPromptT) < 0.4 then
+        return
+    end
+    Spy.lastPromptKey = key
+    Spy.lastPromptT = now
+    Spy.promptCount = Spy.promptCount + 1
+    Spy.lastPrompt = {
+        kind = kind, id = id, method = method,
+        timeStr = os.date("%H:%M:%S"),
+    }
+    if N.cfg.passAutoFake then
+        local ok, err = pcall(fakePurchase, kind, id)
+        if ok then
+            toast("Success", "Pass Spy", string.format("Compra detectada (%s %s). Fake enviado!", tostring(kind), tostring(id)), 4)
+        else
+            toast("Error", "Pass Spy", "Falha ao simular compra: " .. tostring(err), 5)
+        end
+    else
+        toast("Success", "Pass Spy", string.format("Compra detectada: %s • ID %s", tostring(kind), tostring(id)), 3.5)
+    end
+    refreshPassStatus()
+end
+
+local function handlePromptCall(method, ...)
+    if not Spy.passEnabled then return end
+    local args = table.pack(...)
+    local self = args[1]
+    if self ~= MarketplaceService then return end
+    local id = nil
+    for i = 2, args.n do
+        local v = args[i]
+        if type(v) == "number" then
+            id = v
+            break
+        elseif type(v) == "string" and tonumber(v) then
+            id = tonumber(v)
+            break
+        elseif type(v) == "table" then
+            if type(v.AssetId) == "number" then id = v.AssetId break end
+            if type(v.GamePassId) == "number" then id = v.GamePassId break end
+            if type(v.ProductId) == "number" then id = v.ProductId break end
+        end
+    end
+    if id == nil then return end
+    local kind = classifyPromptKind(PROMPT_METHODS[method] or "Purchase", id)
+    task.spawn(function()
+        local ok, err = pcall(onPromptDetected, kind, id, method)
+        if not ok then
+            toast("Error", "Pass Spy", "Erro ao processar prompt: " .. tostring(err), 5)
+        end
+    end)
+end
+
+local function installHook()
+    if Spy.installed then return true end
+    if not hasHookAPI() then
+        return false
+    end
+    local ncwrap = (type(newcclosure) == "function") and newcclosure or function(f) return f end
+    local function dispatch(...)
+        local method = getnamecallmethod()
+        if method == "FireServer" or method == "InvokeServer" then
+            if Spy.enabled then
+                pcall(logRemoteCall, method, ...)
+            end
+        elseif Spy.passEnabled and PROMPT_METHODS[method] ~= nil then
+            pcall(handlePromptCall, method, ...)
+        end
+        return Spy.orig(...)
+    end
+    local ok, old = pcall(function()
+        return hookmetamethod(game, "__namecall", ncwrap(dispatch))
+    end)
+    if ok and old then
+        Spy.orig = old
+        Spy.installed = true
+        return true
+    end
+    return false
+end
+
+local function restoreHook()
+    if not Spy.installed then return end
+    if hasHookAPI() and Spy.orig then
+        pcall(function()
+            hookmetamethod(game, "__namecall", Spy.orig)
+        end)
+    end
+    Spy.installed = false
+    Spy.orig = nil
+end
+
+local function syncHook()
+    Spy.enabled = N.cfg.remoteSpy == true
+    Spy.passEnabled = N.cfg.passSpy == true
+    if Spy.enabled or Spy.passEnabled then
+        if not installHook() then
+            Spy.enabled = false
+            Spy.passEnabled = false
+            N.cfg.remoteSpy = false
+            N.cfg.passSpy = false
+            setToggleSilently("remoteSpy", false)
+            setToggleSilently("passSpy", false)
+            toast("Error", "Hook", "hookmetamethod indisponível neste executor. Pass Spy e Remote Spy foram desativados.", 5)
+        end
+    else
+        restoreHook()
+    end
+    refreshPassStatus()
+end
+
+local function onPassSpyToggle(on)
+    syncHook()
+    refreshPassStatus()
+end
+
+local function onRemoteSpyToggle(on)
+    syncHook()
+    refreshSpyLabel(true)
+end
+
+local function fakeFromSelection()
+    local item = N.itemByLabel[N.cfg.fakeItem]
+    local id = item and item.id or KNOWN_ITEMS[1].id
+    local kind = N.cfg.fakeKind or (item and item.kind) or "Gamepass"
+    local ok, err = pcall(fakePurchase, kind, id)
+    if ok then
+        Spy.lastManual = string.format("%s • ID %s • %s", tostring(kind), tostring(id), os.date("%H:%M:%S"))
+        toast("Success", "Passes", string.format("Fake purchase enviado: %s • ID %s", tostring(kind), tostring(id)), 4)
+        refreshPassStatus()
+    else
+        toast("Error", "Passes", "Falha no fake purchase: " .. tostring(err), 5)
+    end
+end
+
+local function fakeLastPrompt()
+    local lp = Spy.lastPrompt
+    if not lp then
+        if N.ui.passStatus and N.ui.passStatus.Parent then
+            N.ui.passStatus.Text = "Nenhuma compra detectada ainda. Ative o Pass Spy e clique em um passe/produto no jogo."
+        end
+        return
+    end
+    local ok, err = pcall(fakePurchase, lp.kind, lp.id)
+    if ok then
+        Spy.lastManual = string.format("%s • ID %s • %s (última detecção)", tostring(lp.kind), tostring(lp.id), os.date("%H:%M:%S"))
+        toast("Success", "Pass Spy", "Fake reenviado para a última detecção: " .. tostring(lp.id), 4)
+        refreshPassStatus()
+    else
+        toast("Error", "Pass Spy", "Erro: " .. tostring(err), 5)
+    end
+end
+
+local function copySpyLogs()
+    if type(setclipboard) ~= "function" then
+        toast("Error", "Remote Spy", "setclipboard indisponível neste executor.", 4)
+        return
+    end
+    local ok, err = pcall(setclipboard, formatSpyLogs(nil, true))
+    if not ok then
+        toast("Error", "Remote Spy", "Falha ao copiar: " .. tostring(err), 4)
+    end
+end
+
+--================================================================================
+-- ANTICHEAT TESTER (mantido do FFH4X RAGE mesmo sem anticheat no jogo)
+--================================================================================
+local AC = { backups = {}, targets = {
+    "AntiCheatClient", "BitAntiCheat", "VANITY-ANTICHEAT", "MadAntiCheat",
+    "FE++", "CheatBlocker", "Rivin-AntiCheat", "Adonis", "Exploiting",
+    "Exploit", "AntHacker", "AntHack",
+} }
+local AC_TARGET_SET = {}
+for _, name in ipairs(AC.targets) do AC_TARGET_SET[name] = true end
+
+local function acLog(tag, msg)
+    print(string.format("[Nebul4][ACTester][%s] %s", tag, msg))
+end
+
+local function acSetStatus(text)
+    if N.ui.acStatus and N.ui.acStatus.Parent then
+        N.ui.acStatus.Text = text
+    end
+end
+
+local function acScan()
+    local found = {}
+    local containers = {
+        LocalPlayer:FindFirstChild("PlayerScripts"),
+        LocalPlayer:FindFirstChild("PlayerGui"),
+    }
+    for _, container in ipairs(containers) do
+        if container then
+            for _, desc in ipairs(container:GetDescendants()) do
+                if AC_TARGET_SET[desc.Name] then
+                    table.insert(found, desc)
+                end
+            end
+        end
+    end
+    return found
+end
+
+local function acRestore()
+    if #AC.backups == 0 then
+        acLog("RESTORE", "Nenhum backup para restaurar.")
+        acSetStatus("Nenhum backup para restaurar.")
+        return
+    end
+    local restored = 0
+    for _, entry in ipairs(AC.backups) do
+        pcall(function()
+            if entry.parent and entry.clone then
+                local exists = false
+                for _, child in ipairs(entry.parent:GetDescendants()) do
+                    if child.Name == entry.name then exists = true break end
+                end
+                if not exists then
+                    entry.clone.Parent = entry.parent
+                    restored = restored + 1
+                end
+            end
+        end)
+    end
+    AC.backups = {}
+    acLog("RESTORE", "Backups restaurados: " .. restored)
+    acSetStatus("Backups restaurados: " .. restored)
+end
+
+local function acRunTest()
+    local targets = acScan()
+    acLog("SCAN", #targets .. " script(s) anti-cheat encontrados.")
+    if #targets == 0 then
+        acSetStatus("Nenhum script anticheat conhecido encontrado em PlayerScripts/PlayerGui.")
+        return
+    end
+    AC.backups = {}
+    for _, target in ipairs(targets) do
+        local ok, clone = pcall(function() return target:Clone() end)
+        if ok and clone then
+            table.insert(AC.backups, { clone = clone, parent = target.Parent, name = target.Name })
+        end
+    end
+    local destroyed = 0
+    for _, target in ipairs(targets) do
+        if target and target.Parent then
+            local ok = pcall(function() target:Destroy() end)
+            if ok then destroyed = destroyed + 1 end
+        end
+    end
+    acSetStatus(string.format("Teste executado: %d alvo(s), %d destruído(s). Verificando recriação em 2s...", #targets, destroyed))
+    acLog("TEST", string.format("Alvos: %d • destruídos: %d", #targets, destroyed))
+    task.delay(2, function()
+        if not N.alive then return end
+        local after = acScan()
+        local msg
+        if #after > 0 then
+            local names = {}
+            for _, d in ipairs(after) do names[#names + 1] = d.Name end
+            msg = "Anticheat recriou: " .. table.concat(names, ", ")
+        else
+            msg = "Nenhum script recriado após 2s (servidor não recriou ou não há anticheat)."
+        end
+        acLog("POST-CHECK", msg)
+        acSetStatus(msg)
+    end)
+end
+
+--================================================================================
+-- LABELS AO VIVO
+--================================================================================
+local function buildGloveStatusText()
+    local key = getGloveKey()
+    local cfg = N.gloveConfig
+    local entry = cfg and cfg[key]
+    if entry and type(entry) == "table" then
+        local power = entry.Stats and entry.Stats.Power or entry.Power or "?"
+        local cd = entry.Stats and entry.Stats.Cooldown or entry.Cooldown or "?"
+        return string.format("Luva atual: %s • Habilidade: %s • Dano: %s • Cooldown: %ss", key, tostring(entry.Ability or "?"), tostring(power), tostring(cd))
+    end
+    return "Luva atual: " .. tostring(key) .. " • Habilidade: carregando configuração..."
+end
+
+local function buildInfoStatusText()
+    local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+    local remoteCount = remotes and #remotes:GetChildren() or 0
+    local drawing = ESP.hasDrawing and "disponível" or "indisponível"
+    local hook = hasHookAPI() and "disponível" or "indisponível"
+    return table.concat({
+        "Executor: " .. tostring(N.executor),
+        "Drawing API: " .. drawing .. " • hookmetamethod: " .. hook,
+        "Remotes em ReplicatedStorage.Remotes: " .. tostring(remoteCount),
+        "PlaceId: 118889111240517 • Jogador: Marcosagx39 (3552133515)",
+        "Recursos: ESP (caixa, nome, distância, barra de vida, luva, highlight, tracer, skeleton, RGB), Hitbox Expander, Anti-Ragdoll, Anti-Blocker, Slap Aura, Aim Assist, Auto Habilidade, AutoFarm, Trolls, Pass Spy, Remote Spy, Anticheat Tester e utilidades.",
+    }, "\n")
+end
+
+local function refreshLiveLabels()
+    local statLbl = N.ui.infoPlayerStats
+    if statLbl and statLbl.Parent then
+        local coins = fmtNum(getLocalStat("Coins") or 0)
+        local aura = fmtNum(getLocalStat("Aura") or 0)
+        local kills = fmtNum(getLocalStat("Kills") or 0)
+        local pt = getLocalPlaytime()
+        statLbl.Text = table.concat({
+            "Marcosagx39",
+            "ID: 3552133515",
+            "Coins: " .. coins,
+            "Aura: " .. aura,
+            "Kills: " .. kills,
+            "Luva: " .. getGloveKey(),
+            "Tempo de jogo: " .. (pt and (tostring(pt) .. " min") or "—"),
+        }, "\n")
+    end
+    if N.ui.infoStatus and N.ui.infoStatus.Parent then
+        N.ui.infoStatus.Text = buildInfoStatusText()
+    end
+    if N.ui.espStatus and N.ui.espStatus.Parent then
+        N.ui.espStatus.Text = "Jogadores visíveis no ESP: " .. tostring(ESP.visible) .. " • Objetos rastreados: " .. tostring((function() local n = 0 for _ in pairs(ESP.objects) do n = n + 1 end return n end)()) .. " • Drawing: " .. (ESP.hasDrawing and "OK" or "off")
+    end
+    if N.ui.gloveStatus and N.ui.gloveStatus.Parent then
+        N.ui.gloveStatus.Text = buildGloveStatusText()
+    end
+end
+
+--================================================================================
+-- LOOPS PRINCIPAIS + START/STOP
+--================================================================================
+local function onRender(dt)
+    if not N.alive then return end
+    pcall(updateWatermark, dt)
+    pcall(updateESP)
+    pcall(antiBlockerRender, dt)
+end
+
+local function onHeartbeat(dt)
+    if not N.alive then return end
+    pcall(updateHitbox)
+    if N.cfg.antiRagdoll then pcall(enforceAntiRagdoll) end
+    pcall(updateNoClip)
+    pcall(updateSpeed)
+    N.uiTick = (N.uiTick or 0) + (dt or 0)
+    if N.uiTick >= 0.4 then
+        N.uiTick = 0
+        pcall(refreshLiveLabels)
+        pcall(refreshSpyLabel)
+    end
+end
+
+function Nebul4.Stop()
+    if N.stopped then return end
+    N.stopped = true
+    N.alive = false
+    N.cfg.espEnabled = false
+    N.cfg.slapAura = false
+    N.cfg.autoAbility = false
+    N.cfg.farmEnabled = false
+    N.cfg.remoteSpy = false
+    N.cfg.passSpy = false
+    Slap.loopId = Slap.loopId + 1
+    Slap.abilityId = Slap.abilityId + 1
+    Farm.loopId = Farm.loopId + 1
+    for _, c in pairs(N.conns) do
+        pcall(function() c:Disconnect() end)
+    end
+    table.clear(N.conns)
+    pcall(clearESPObjects)
+    if Hitbox.active then
+        pcall(restoreAllHitboxes)
+    end
+    Hitbox.active = false
+    pcall(clearJointSnapshot)
+    if Util.fbOrig then pcall(applyFullbright, false) end
+    if Util.nvOrig or Util.nvEffect then pcall(applyNightVision, false) end
+    if Util.zoomOrig then pcall(applyZoom, false) end
+    if N.cfg.speedEnabled then pcall(restoreSpeed) end
+    if N.cfg.noclip then pcall(restoreNoClip) end
+    pcall(restoreAntiBlocker)
+    pcall(function() RunService:UnbindFromRenderStep("Nebul4_AntiBlocker") end)
+    pcall(setWatermark, false)
+    pcall(restoreHook)
+    N.cfg.hitboxEnabled = false
+    N.cfg.antiRagdoll = false
+    N.cfg.antiBlocker = false
+    N.cfg.speedEnabled = false
+    N.cfg.noclip = false
+    N.cfg.fullbright = false
+    N.cfg.nightvision = false
+    N.cfg.zoom = false
+end
+
+function Nebul4.Start()
+    if N.started then return end
+    N.started = true
+    N.alive = true
+    N.stopped = false
+    N.executor = identifyExecutor()
+
+    task.spawn(function()
+        local ok, mod = pcall(function()
+            local modules = ReplicatedStorage:WaitForChild("Modules", 10)
+            if not modules then return nil end
+            local gc = modules:WaitForChild("GloveConfig", 10)
+            if not gc then return nil end
+            return require(gc)
+        end)
+        if ok and type(mod) == "table" then
+            N.gloveConfig = mod
+            pcall(refreshLiveLabels)
+        end
+    end)
+
+    pcall(function()
+        RunService:BindToRenderStep("Nebul4_AntiBlocker", Enum.RenderPriority.Last.Value, function(dt)
+            if N.alive then pcall(antiBlockerRender, dt) end
+        end)
+    end)
+    N.conns.render = RunService.RenderStepped:Connect(onRender)
+    N.conns.heartbeat = RunService.Heartbeat:Connect(onHeartbeat)
+    N.conns.stepped = RunService.Stepped:Connect(onStepped)
+    N.conns.jump = UserInputService.JumpRequest:Connect(onJumpRequest)
+    N.conns.idled = LocalPlayer.Idled:Connect(onIdled)
+
+    local he = R("HitEffectEvent")
+    if he and he:IsA("RemoteEvent") then
+        N.conns.hitEffect = he.OnClientEvent:Connect(function(_attacker, duration, _isAttacker)
+            if not N.alive or not N.cfg.antiBlocker then return end
+            local dur = math.clamp(tonumber(duration) or 1.5, 0.2, 10)
+            AB.untilT = math.max(AB.untilT, os.clock() + dur + 0.35)
+            local cam = Workspace.CurrentCamera
+            if cam and not AB.baseCF then
+                AB.baseCF = cam.CFrame
+            end
+        end)
+    end
+
+    table.insert(CleanupCallbacks, Nebul4.Stop)
+    pcall(refreshLiveLabels)
+    pcall(refreshPassStatus)
+    pcall(refreshSpyLabel, true)
+    pcall(refreshFarmStatus)
+    if N.cfg.watermark then pcall(setWatermark, true) end
+end
+
+--================================================================================
+-- HELPERS DE UI + CONSTRUTORES DAS ABAS (registrados em Builders)
+--================================================================================
+local GAME_DESC = "Welcome to Aura Edit Slap Battles! 🖐️\n\n💥Hit players off the platform!\n🔥 Unlock new weapons and abilities!\n✨Customise your Hit Effect & Skin!\nLeave a Like 👍 + Favorite ⭐ if you enjoy"
+
+local function ord(parent)
+    local n = (parent:GetAttribute("NebOrder") or 0) + 1
+    parent:SetAttribute("NebOrder", n)
+    return n
+end
+
+local function mk(parent, creator, opts)
+    opts = opts or {}
+    opts.Parent = parent
+    opts.LayoutOrder = ord(parent)
+    return creator(opts)
+end
+
+local function stackCard(parent, title, subtitle)
+    local card, content = CreateCard({
+        Parent = parent, Title = title, Subtitle = subtitle, AutoHeight = true,
+    })
+    local layout = Instance.new("UIListLayout")
+    layout.Name = "NebList"
+    layout.FillDirection = Enum.FillDirection.Vertical
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Padding = UDim.new(0, 8)
+    layout.Parent = content
+    return card, content
+end
+
+local function addButtonGrid(content, defs)
+    local grid, addItem = CreateGrid(content, {
+        Columns = { wide = 2, compact = 2, mobile = 1 },
+        CellHeight = 38,
+        Gap = 8,
+    })
+    grid.LayoutOrder = ord(content)
+    for _, d in ipairs(defs) do
+        d.Size = UDim2.new(1, 0, 0, 38)
+        d.Width = nil
+        d.Height = nil
+        d.FontSize = d.FontSize or 12
+        addItem(CreateButton(d))
+    end
+    return grid
+end
+
+local function addCaption(content, text)
+    return mk(content, CreateText, {
+        Text = text, Style = "Caption", Color = "TextDim", Wrapped = true, TextSize = 11,
+    })
+end
+
+local function toggleTo(parent, cfgKey, text, desc, default, onChanged)
+    local tg
+    tg = mk(parent, CreateToggle, {
+        Text = text, Description = desc, Default = default == true,
+        Callback = function(on)
+            N.cfg[cfgKey] = on
+            if onChanged then onChanged(on, tg) end
+        end,
+    })
+    N.controls[cfgKey] = tg
+    return tg
+end
+
+local function makeHolder(content, height)
+    local holder = Instance.new("Frame")
+    holder.Name = "DynamicHolder"
+    holder.BackgroundTransparency = 1
+    holder.Size = UDim2.new(1, 0, 0, height or 42)
+    holder.LayoutOrder = ord(content)
+    holder.Parent = content
+    return holder
+end
+
+-- Dropdown de jogadores reconstruível (NeonUI não aceita Options dinâmicas).
+local function buildPlayerDropdown(holder, cfgKey, opts)
+    opts = opts or {}
+    local current = nil
+    local function rebuild()
+        if not holder or not holder.Parent then return end
+        if current then
+            pcall(function() current.Close() end)
+            current = nil
+        end
+        for _, c in ipairs(holder:GetChildren()) do
+            pcall(function() c:Destroy() end)
+        end
+        local options = {}
+        if opts.includeAll then
+            table.insert(options, "Todos (ALL)")
+        end
+        for _, pl in ipairs(Players:GetPlayers()) do
+            if pl ~= LocalPlayer then
+                table.insert(options, pl.Name)
+            end
+        end
+        if #options == 0 or (not opts.includeAll and #options == 0) then
+            if opts.includeAll then
+                if #options == 0 then table.insert(options, "Todos (ALL)") end
+            else
+                table.insert(options, "(sem jogadores)")
+            end
+        end
+        local sel = N.cfg[cfgKey]
+        if opts.includeAll then
+            if type(sel) ~= "string" or table.find(options, sel) == nil then
+                sel = "Todos (ALL)"
+            end
+            N.cfg[cfgKey] = sel
+        else
+            if type(sel) ~= "string" or table.find(options, sel) == nil then
+                sel = nil
+                for _, o in ipairs(options) do
+                    if o ~= "(sem jogadores)" then
+                        sel = o
+                        break
+                    end
+                end
+                N.cfg[cfgKey] = sel
+            end
+        end
+        current = CreateDropdown({
+            Parent = holder,
+            Options = options,
+            Selected = sel or options[1],
+            Size = UDim2.new(1, 0, 0, 42),
+            Name = opts.name or ("Dropdown_" .. tostring(cfgKey)),
+            Callback = function(value)
+                if value and value ~= "(sem jogadores)" then
+                    N.cfg[cfgKey] = value
+                end
+                if opts.onSelect then pcall(opts.onSelect, value) end
+            end,
+        })
+    end
+    rebuild()
+    return rebuild
+end
+
+local function hookRoster(rebuild)
+    local function schedule()
+        if not N.alive then return end
+        task.defer(function()
+            pcall(rebuild)
+        end)
+    end
+    local c1 = Players.PlayerAdded:Connect(schedule)
+    local c2 = Players.PlayerRemoving:Connect(schedule)
+    table.insert(N.conns, c1)
+    table.insert(N.conns, c2)
+end
+
+local function addInfoImage(content, imageUrl, height, name)
+    local img = Instance.new("ImageLabel")
+    img.Name = name or "Image"
+    img.BackgroundColor3 = Color3.fromRGB(8, 12, 22)
+    img.BorderSizePixel = 0
+    img.Size = UDim2.new(1, 0, 0, height or 150)
+    img.LayoutOrder = ord(content)
+    img.ScaleType = Enum.ScaleType.Crop
+    img.Image = imageUrl
+    img.Parent = content
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = img
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(60, 200, 255)
+    stroke.Thickness = 1
+    stroke.Transparency = 0.45
+    stroke.Parent = img
+    return img
+end
+
+--================================================================================
+-- ABA 1 — INFO
+--================================================================================
+Builders.Info = function(page, ctx)
+    local _, body1, add1 = ctx.Section({ Title = "Aura Editar Batalhas de Slap 🎵", Subtitle = "INFORMAÇÕES DO JOGO" })
+    local card1, content1 = stackCard(body1, "Jogo", "PLACE 118889111240517")
+    add1(card1)
+
+    addInfoImage(content1, getBannerImage(), 180, "GameBanner")
+    mk(content1, CreateText, { Text = "Aura Editar Batalhas de Slap 🎵", Style = "H2", Color = "Primary", Wrapped = true })
+    mk(content1, CreateText, { Text = "(nome na API: Aura Edit Slap Battles 🎵)", Style = "Caption", Color = "TextDim", Wrapped = true })
+    mk(content1, CreateText, { Text = GAME_DESC, Style = "Body", Color = "TextSoft", Wrapped = true, TextSize = 13 })
+    mk(content1, CreateDivider, {})
+    mk(content1, CreateText, {
+        Text = table.concat({
+            "PlaceId: 118889111240517",
+            "GameId / UniverseId: 9511365396",
+            "PlaceVersion: 584",
+            "Criador: lets get hella bread (grupo 800310432)",
+            "Dump: /sdcard/Opensource/Games/118889111240517_Aura Editar Batalhas de Slap 🎵",
+        }, "\n"),
+        Style = "Small", Color = "TextSoft", Wrapped = true,
+    })
+
+    local _, body2, add2 = ctx.Section({ Title = "Jogador", Subtitle = "CONTA LOCAL" })
+    local card2, content2 = stackCard(body2, "Marcosagx39", "USERID 3552133515")
+    add2(card2)
+    local avatar = addInfoImage(content2, getAvatarImage(), 130, "Avatar")
+    avatar.ScaleType = Enum.ScaleType.Fit
+    mk(content2, CreateText, { Text = "Marcosagx39", Style = "H2", Color = "Text", Wrapped = true })
+    mk(content2, CreateText, { Text = "UserID: 3552133515 • Conta local no Roblox", Style = "Small", Color = "TextDim", Wrapped = true })
+    N.ui.infoPlayerStats = mk(content2, CreateText, { Text = "", Style = "Code", Color = "Primary", Wrapped = true, TextSize = 12 })
+
+    local _, body3, add3 = ctx.Section({ Title = "Status do Script", Subtitle = "EXECUTOR / RECURSOS" })
+    local card3, content3 = stackCard(body3, "Ambiente", "NEBUL4 • DADOS AO VIVO")
+    add3(card3)
+    N.ui.infoStatus = mk(content3, CreateText, { Text = "", Style = "Small", Color = "TextSoft", Wrapped = true, TextSize = 12 })
+
+    local _, body4, add4 = ctx.Section({ Title = "Recursos", Subtitle = "O QUE ESTÁ INCLUÍDO" })
+    local card4, content4 = stackCard(body4, "Módulos", "FFH4X RAGE + TROLLPASS + DUMP DO JOGO")
+    add4(card4)
+    mk(content4, CreateText, {
+        Text = table.concat({
+            "• Visual: ESP (caixa, nome, distância, barra de vida sem números, luva equipada, highlight, tracer, skeleton, RGB, team check), Fullbright e Night Vision.",
+            "• Combate: Anti-Ragdoll, Anti-Blocker (HitEffectController), Hitbox Expander com restauração, Slap Aura (Tool:Activate), Aim Assist (Slap), Auto Habilidade (UseAbility).",
+            "• Utilidades: Speed Hack, BunnyHop, Infinite Jump, NoClip, Anti-AFK, Zoom Infinito, Teleporte, Remote Spy, Anticheat Tester, Watermark.",
+            "• AutoFarm: seleciona jogador, encontra a borda da arena, teleporta atrás do alvo, encara a borda e slapa até a kill.",
+            "• Trolls: TrollAction (Freeze, Kick, Kill, Explode, Fling) para ALL ou jogador específico.",
+            "• Passes: Pass Spy via hook __namecall + fake purchase (SignalPrompt*PurchaseFinished) e seleção manual de IDs.",
+        }, "\n"),
+        Style = "Small", Color = "TextSoft", Wrapped = true, TextSize = 12,
+    })
+    pcall(refreshLiveLabels)
+end
+
+--================================================================================
+-- ABA 2 — VISUAL
+--================================================================================
+Builders.Visual = function(page, ctx)
+    local _, body1, add1 = ctx.Section({ Title = "ESP — Estilo FFH4X RAGE", Subtitle = "VISUAL / JOGADORES" })
+    local card1, content1 = stackCard(body1, "ESP", "CAIXA • NOME • DISTÂNCIA • LUVA • BARRA DE VIDA")
+    add1(card1)
+
+    N.controls.espEnabled = mk(content1, CreateToggle, {
+        Text = "ESP ativado",
+        Description = "Destaca jogadores inimigos com caixa, luva e barra de vida",
+        Default = false,
+        Callback = function(on)
+            if on and not ESP.hasDrawing then
+                N.cfg.espEnabled = false
+                if N.controls.espEnabled then N.controls.espEnabled.Set(false, true) end
+                toast("Error", "ESP", "Drawing API indisponível neste executor. O ESP 2D não pode ser exibido.", 5)
+                return
+            end
+            N.cfg.espEnabled = on
+            onESPToggle(on)
+        end,
+    })
+
+    local function espToggle(key, text, desc, default)
+        return mk(content1, CreateToggle, {
+            Text = text, Description = desc, Default = default == true,
+            Callback = function(on) N.cfg[key] = on end,
+        })
+    end
+    espToggle("espBox", "Caixa (Box)", "Quadrado ao redor do jogador", true)
+    espToggle("espHealthBar", "Barra de vida", "Barra vertical — sem números de HP", true)
+    espToggle("espName", "Nome", "Nome de exibição acima do jogador", true)
+    espToggle("espDistance", "Distância", "Distância em studs abaixo da caixa", true)
+    espToggle("espGlove", "Luva equipada", "Mostra a luva atual (SelectedGlove)", true)
+    espToggle("espHighlight", "Highlight 3D", "Contorno brilhante no personagem", true)
+    espToggle("espTracer", "Tracer", "Linha do centro da tela até o alvo", false)
+    espToggle("espSkeleton", "Skeleton", "Linhas entre as juntas (Motor6D)", false)
+    espToggle("espRgb", "RGB (arco-íris)", "Cicla a cor do ESP", false)
+    espToggle("espTeamCheck", "Ignorar aliados do time", "Não mostra jogadores do seu time", true)
+
+    mk(content1, CreateSlider, {
+        Label = "Distância máxima do ESP", Description = "0 = sem limite",
+        Min = 0, Max = 2000, Step = 25, Value = 0, Unit = " studs",
+        Callback = function(v) N.cfg.espMaxDist = v end,
+    })
+    mk(content1, CreateDropdown, {
+        Options = ESP_COLOR_NAMES, Selected = "Vermelho",
+        Callback = function(v) N.cfg.espColor = v end,
+    })
+    N.ui.espStatus = mk(content1, CreateText, { Text = "ESP: aguardando jogadores...", Style = "Small", Color = "TextDim", Wrapped = true })
+
+    local _, body2, add2 = ctx.Section({ Title = "Visão", Subtitle = "ILUMINAÇÃO" })
+    local card2, content2 = stackCard(body2, "Câmera / Luz", "FULLBRIGHT • NIGHT VISION")
+    add2(card2)
+    mk(content2, CreateToggle, {
+        Text = "Fullbright", Description = "Remove sombras e escurecimento do mapa", Default = false,
+        Callback = function(on)
+            N.cfg.fullbright = on
+            applyFullbright(on)
+            if not on and N.cfg.nightvision then applyNightVision(true) end
+        end,
+    })
+    mk(content2, CreateToggle, {
+        Text = "Night Vision", Description = "Visão noturna esverdeada", Default = false,
+        Callback = function(on)
+            N.cfg.nightvision = on
+            applyNightVision(on)
+            if not on and N.cfg.fullbright then applyFullbright(true) end
+        end,
+    })
+    addCaption(content2, "Fullbright e Night Vision alteram a iluminação; ao desligar, os valores originais são restaurados.")
+end
+
+--================================================================================
+-- ABA 3 — COMBATE
+--================================================================================
+Builders.Combate = function(page, ctx)
+    local _, body1, add1 = ctx.Section({ Title = "Defesas", Subtitle = "ANTI-RAGDOLL • ANTI-BLOCKER" })
+    local card1, content1 = stackCard(body1, "Proteções", "CONTRA SLAP / HIT EFFECT")
+    add1(card1)
+    toggleTo(content1, "antiRagdoll", "Anti-Ragdoll", "Impede ficar ragdoll/voando após receber um slap", false, function(on)
+        if not on then clearJointSnapshot() end
+    end)
+    toggleTo(content1, "antiBlocker", "Anti-Blocker", "Remove freeze, preto-e-branco, shake, pausa da música, âncora em outros jogadores e overlay do HitEffect", false, function(on)
+        if not on then restoreAntiBlocker() end
+    end)
+    addCaption(content1, "Anti-Ragdoll restaura as juntas Motor6D, destrói a pasta Ragdoll local e devolve PlatformStand/WalkSpeed. Anti-Blocker neutraliza o HitEffectController continuamente enquanto ativo.")
+
+    local _, body2, add2 = ctx.Section({ Title = "Hitbox Expander", Subtitle = "ESTILO FFH4X RAGE" })
+    local card2, content2 = stackCard(body2, "Hitbox", "SNAPSHOT ÚNICO + RESTAURAÇÃO COMPLETA")
+    add2(card2)
+    toggleTo(content2, "hitboxEnabled", "Hitbox Expander ativado", "Expande as partes do personagem dos outros jogadores", false, function(on)
+        onHitboxToggle(on)
+    end)
+    mk(content2, CreateDropdown, {
+        Options = { "Todas", "Cabeça", "Torso", "HRP", "Braços", "Pernas" },
+        Selected = "Todas",
+        Callback = function(v) N.cfg.hitboxPart = v end,
+    })
+    mk(content2, CreateSlider, {
+        Label = "Tamanho da hitbox", Min = 2, Max = 30, Step = 1, Value = 10, Unit = " studs",
+        Callback = function(v) N.cfg.hitboxSize = v end,
+    })
+    mk(content2, CreateSlider, {
+        Label = "Transparência da hitbox", Min = 0, Max = 100, Step = 5, Value = 80, Unit = "%",
+        Callback = function(v) N.cfg.hitboxTransparency = v end,
+    })
+    mk(content2, CreateToggle, {
+        Text = "Hitbox RGB", Description = "Cicla a cor da hitbox", Default = false,
+        Callback = function(on) N.cfg.hitboxRgb = on end,
+    })
+    mk(content2, CreateToggle, {
+        Text = "Ignorar aliados do time", Description = "Não expande hitbox de jogadores do seu time", Default = true,
+        Callback = function(on) N.cfg.hitboxTeamCheck = on end,
+    })
+    addCaption(content2, "Ao desativar (ou sair do jogo), tamanho, cor, material, colisão, Massless dos acessórios e o pescoço (C1) voltam ao original.")
+
+    local _, body3, add3 = ctx.Section({ Title = "Ataque", Subtitle = "SLAP AURA • AIM ASSIST • AUTO HABILIDADE" })
+    local card3, content3 = stackCard(body3, "Golpes", "TOOL:ACTIVATE + USEABILITY")
+    add3(card3)
+    toggleTo(content3, "slapAura", "Slap Aura (auto slap)", "Chama Tool:Activate repetidamente enquanto a luva estiver equipada", false, function(on)
+        if on then startSlapAura() end
+    end)
+    mk(content3, CreateSlider, {
+        Label = "Intervalo do Slap Aura", Min = 0.02, Max = 0.5, Step = 0.01, Value = 0.08, Unit = "s",
+        Callback = function(v) N.cfg.slapAuraInterval = v end,
+    })
+    mk(content3, CreateToggle, {
+        Text = "Aim Assist (Slap)", Description = "Encara o alvo mais próximo antes de cada slap", Default = true,
+        Callback = function(on) N.cfg.slapAuraAim = on end,
+    })
+    mk(content3, CreateSlider, {
+        Label = "Alcance do Aim Assist", Description = "0 = qualquer distância",
+        Min = 0, Max = 200, Step = 5, Value = 0, Unit = " studs",
+        Callback = function(v) N.cfg.slapAuraRange = v end,
+    })
+    addCaption(content3, "O cooldown do servidor não é burlado: o script apenas tenta slapar no intervalo escolhido. Aim Assist substitui o Silent Aim (o jogo não tem arma de tiro).")
+
+    toggleTo(content3, "autoAbility", "Auto Habilidade", "Dispara UseAbility:FireServer com a luva equipada", false, function(on)
+        if on then startAutoAbility() end
+    end)
+    mk(content3, CreateSlider, {
+        Label = "Intervalo da Auto Habilidade", Min = 0.5, Max = 15, Step = 0.5, Value = 3, Unit = "s",
+        Callback = function(v) N.cfg.autoAbilityInterval = v end,
+    })
+    N.ui.gloveStatus = mk(content3, CreateText, { Text = buildGloveStatusText(), Style = "Small", Color = "TextSoft", Wrapped = true })
+end
+
+--================================================================================
+-- ABA 4 — UTILIDADES
+--================================================================================
+Builders.Utilidades = function(page, ctx)
+    local _, body1, add1 = ctx.Section({ Title = "Movimento", Subtitle = "SPEED • BUNNYHOP • NOCLIP" })
+    local card1, content1 = stackCard(body1, "Jogador", "UTILIDADES DO FFH4X RAGE")
+    add1(card1)
+
+    toggleTo(content1, "speedEnabled", "Speed Hack", "Aumenta a velocidade de caminhada", false, function(on)
+        if on then updateSpeed() else restoreSpeed() end
+    end)
+    mk(content1, CreateSlider, {
+        Label = "Multiplicador de velocidade", Min = 0.5, Max = 10, Step = 0.5, Value = 2, Unit = "x",
+        Callback = function(v)
+            N.cfg.speedMult = v
+            if N.cfg.speedEnabled then updateSpeed() end
+        end,
+    })
+    toggleTo(content1, "bunnyHop", "BunnyHop", "Pula automaticamente ao tocar o chão", false)
+    toggleTo(content1, "infiniteJump", "Infinite Jump", "Permite pular novamente no ar", false)
+    toggleTo(content1, "noclip", "NoClip", "Atravessa paredes/objetos", false, function(on)
+        if not on then restoreNoClip() end
+    end)
+    toggleTo(content1, "antiAfk", "Anti-AFK", "Envia Espaço via VirtualInputManager quando o Roblox detecta inatividade", false)
+
+    local _, body2, add2 = ctx.Section({ Title = "Câmera", Subtitle = "ZOOM" })
+    local card2, content2 = stackCard(body2, "Zoom", "CAMERA MIN/MAX")
+    add2(card2)
+    toggleTo(content2, "zoom", "Zoom Infinito", "Permite afastar/aproximar a câmera ao máximo", false, function(on)
+        applyZoom(on)
+    end)
+    addCaption(content2, "Fullbright e Night Vision ficam na aba Visual.")
+
+    local _, body3, add3 = ctx.Section({ Title = "Teleporte", Subtitle = "AVISO: USE COM CAUTELA" })
+    local card3, content3 = stackCard(body3, "Teleporte", "JOGADORES • ARENA")
+    add3(card3)
+    local tpHolder = makeHolder(content3, 42)
+    local rebuildTp = buildPlayerDropdown(tpHolder, "tpTarget", { name = "TpTarget" })
+    hookRoster(rebuildTp)
+    addButtonGrid(content3, {
+        {
+            Text = "Teleportar até o alvo", Variant = "Primary", Icon = "pulse",
+            Callback = function()
+                local t = N.cfg.tpTarget
+                if not t or not Players:FindFirstChild(t) then
+                    toast("Error", "Teleporte", "Selecione um alvo válido.", 4)
+                    return
+                end
+                teleportToPlayer(t)
+            end,
+        },
+        {
+            Text = "Teleportar para a Arena", Variant = "Outline", Icon = "dashboard",
+            Callback = function() teleportToArena() end,
+        },
+        {
+            Text = "Atualizar alvos", Variant = "Secondary", Icon = "restore",
+            Callback = function() rebuildTp() end,
+        },
+    })
+    addCaption(content3, "O aviso de teletransporte aparece apenas uma vez por sessão.")
+
+    local _, body4, add4 = ctx.Section({ Title = "Remote Spy", Subtitle = "FIRESERVER / INVOKESERVER" })
+    local card4, content4 = stackCard(body4, "Remote Spy", "HOOK __NAMECALL COMPARTILHADO")
+    add4(card4)
+    toggleTo(content4, "remoteSpy", "Remote Spy ativado", "Registra FireServer / InvokeServer dos remotes do jogo", false, function(on)
+        onRemoteSpyToggle(on)
+    end)
+    N.ui.spyLog = mk(content4, CreateText, { Text = formatSpyLogs(12, false), Style = "Code", Color = "TextSoft", Wrapped = true, TextSize = 11 })
+    addButtonGrid(content4, {
+        { Text = "Copiar log", Variant = "Secondary", Icon = "components", Callback = function() copySpyLogs() end },
+    })
+
+    local _, body5, add5 = ctx.Section({ Title = "Anticheat Tester", Subtitle = "DO FFH4X RAGE • DIAGNÓSTICO" })
+    local card5, content5 = stackCard(body5, "Anticheat Tester", "SCAN • DESTRUIR • PÓS-TESTE 2s • RESTAURAR")
+    add5(card5)
+    toggleTo(content5, "acTester", "Anticheat Tester ativo", "Mantido por precaução — este jogo não possui anticheat conhecido", false)
+    N.ui.acStatus = mk(content5, CreateText, { Text = "Pronto. Use os botões para escanear/testar.", Style = "Small", Color = "TextSoft", Wrapped = true })
+    addButtonGrid(content5, {
+        {
+            Text = "Escanear", Variant = "Secondary", Icon = "search",
+            Callback = function()
+                local found = acScan()
+                local names = {}
+                for _, d in ipairs(found) do names[#names + 1] = d.Name end
+                local msg = #found == 0 and "Nenhum script anticheat conhecido encontrado." or ("Encontrados: " .. table.concat(names, ", "))
+                acSetStatus(msg)
+                acLog("SCAN", msg)
+            end,
+        },
+        {
+            Text = "Testar anticheat", Variant = "Danger", Icon = "shield",
+            Callback = function() acRunTest() end,
+        },
+        {
+            Text = "Restaurar backups", Variant = "Outline", Icon = "restore",
+            Callback = function() acRestore() end,
+        },
+    })
+
+    local _, body6, add6 = ctx.Section({ Title = "HUD", Subtitle = "WATERMARK" })
+    local card6, content6 = stackCard(body6, "Watermark", "FPS / MÓDULOS ATIVOS")
+    add6(card6)
+    toggleTo(content6, "watermark", "Mostrar watermark", "HUD discreto com FPS e estado dos módulos", false, function(on)
+        setWatermark(on)
+    end)
+end
+
+--================================================================================
+-- ABA 5 — AUTOFARM
+--================================================================================
+Builders.Farm = function(page, ctx)
+    local _, body, add = ctx.Section({ Title = "AutoFarm", Subtitle = "ELIMINAR ALVO NA BORDA DA ARENA" })
+    local card, content = stackCard(body, "AutoFarm", "ALVO • TELEPORTE • SLAPS NA DIREÇÃO DA BORDA")
+    add(card)
+
+    local farmHolder = makeHolder(content, 42)
+    local rebuildFarm = buildPlayerDropdown(farmHolder, "farmTarget", { name = "FarmTarget" })
+    hookRoster(rebuildFarm)
+
+    toggleTo(content, "farmEnabled", "AutoFarm ativado", "Teleporta até o alvo, encara a beira mais próxima e slapa até a kill", false, function(on)
+        onFarmToggle(on)
+    end)
+    mk(content, CreateSlider, {
+        Label = "Atraso entre ciclos", Min = 0.05, Max = 1, Step = 0.01, Value = 0.12, Unit = "s",
+        Callback = function(v) N.cfg.farmDelay = v end,
+    })
+    mk(content, CreateSlider, {
+        Label = "Slaps por ciclo", Min = 1, Max = 8, Step = 1, Value = 2, Unit = "x",
+        Callback = function(v) N.cfg.farmSlaps = v end,
+    })
+    N.ui.farmStatus = mk(content, CreateText, { Text = "", Style = "Code", Color = "TextSoft", Wrapped = true, TextSize = 11 })
+    addButtonGrid(content, {
+        {
+            Text = "Atualizar alvos", Variant = "Secondary", Icon = "restore",
+            Callback = function()
+                rebuildFarm()
+                refreshFarmStatus("Lista de alvos atualizada.")
+            end,
+        },
+    })
+    addCaption(content, "⚠ AutoFarm usa teletransporte: o aviso aparece apenas na primeira ativação. A kill é confirmada por leaderstats.Kills, morte do alvo ou saída dele. A borda é calculada a partir das partes grandes de Workspace.Arena (ignorando Spawns).")
+    refreshFarmStatus()
+end
+
+--================================================================================
+-- ABA 6 — TROLLS
+--================================================================================
+Builders.Trolls = function(page, ctx)
+    local _, body, add = ctx.Section({ Title = "TrollPass — Ações", Subtitle = "REMOTE TROLLACTION" })
+    local card, content = stackCard(body, "Trolls", "FREEZE • KICK • KILL • EXPLODE • FLING")
+    add(card)
+
+    mk(content, CreateDropdown, {
+        Options = { "Freeze", "Kick", "Kill", "Explode", "Fling" },
+        Selected = "Freeze",
+        Callback = function(v) N.cfg.trollAction = v end,
+    })
+    local trollHolder = makeHolder(content, 42)
+    local rebuildTroll = buildPlayerDropdown(trollHolder, "trollTarget", { includeAll = true, name = "TrollTarget" })
+    hookRoster(rebuildTroll)
+
+    N.ui.trollStatus = mk(content, CreateText, { Text = "Nenhuma ação enviada ainda.", Style = "Small", Color = "TextSoft", Wrapped = true })
+    addButtonGrid(content, {
+        {
+            Text = "Executar Troll", Variant = "Danger", Icon = "pulse",
+            Callback = function()
+                local rem = R("TrollAction")
+                if not (rem and rem:IsA("RemoteEvent")) then
+                    toast("Error", "Trolls", "RemoteEvent TrollAction não encontrado em ReplicatedStorage.Remotes.", 5)
+                    return
+                end
+                local action = N.cfg.trollAction or "Freeze"
+                local targetLabel = N.cfg.trollTarget or "Todos (ALL)"
+                local arg
+                if targetLabel == "Todos (ALL)" then
+                    arg = "ALL"
+                else
+                    local pl = Players:FindFirstChild(targetLabel)
+                    if not pl then
+                        toast("Error", "Trolls", "Alvo inválido ou fora do jogo: " .. tostring(targetLabel), 4)
+                        return
+                    end
+                    arg = pl
+                end
+                local ok, err = pcall(function() rem:FireServer(action, arg) end)
+                if ok then
+                    local targetText = (type(arg) == "string") and arg or (arg.Name .. " (" .. tostring(arg.UserId) .. ")")
+                    N.ui.trollStatus.Text = string.format("Último envio: TrollAction:FireServer(%q, %s) • %s", action, targetText, os.date("%H:%M:%S"))
+                else
+                    toast("Error", "Trolls", "Falha ao enviar TrollAction: " .. tostring(err), 5)
+                end
+            end,
+        },
+        {
+            Text = "Atualizar alvos", Variant = "Secondary", Icon = "restore",
+            Callback = function() rebuildTroll() end,
+        },
+    })
+    addCaption(content, "“Todos (ALL)” envia a string \"ALL\" (usada pelos botões All do jogo). Para jogador específico, o objeto Player é enviado como 2º argumento.")
+end
+
+--================================================================================
+-- ABA 7 — PASSES
+--================================================================================
+Builders.Passes = function(page, ctx)
+    local _, body1, add1 = ctx.Section({ Title = "Pass Spy", Subtitle = "DETECTA PROMPTS DE COMPRA" })
+    local card1, content1 = stackCard(body1, "Pass Spy", "TROLLPASS • MARKETPLACESERVICE")
+    add1(card1)
+    toggleTo(content1, "passSpy", "Pass Spy ativado", "Detecta PromptGamePassPurchase / PromptProductPurchase / PromptPurchase / PromptBundlePurchase", false, function(on)
+        onPassSpyToggle(on)
+    end)
+    toggleTo(content1, "passAutoFake", "Fake purchase automático", "Ao detectar um prompt, envia o sinal de compra concluída", true)
+    N.ui.passStatus = mk(content1, CreateText, { Text = "", Style = "Code", Color = "TextSoft", Wrapped = true, TextSize = 11 })
+    refreshPassStatus()
+    addCaption(content1, "O hook é instalado no __namecall e compartilhado com o Remote Spy. O fake purchase usa SignalPrompt*Finished(LocalPlayer/UserId, id, true).")
+
+    local _, body2, add2 = ctx.Section({ Title = "Fake Purchase Manual", Subtitle = "IDS DO SHOPCONFIG + DUMP" })
+    local card2, content2 = stackCard(body2, "Fake Purchase", "9 GAMEPASSES • 10 PRODUTOS • EXTRAS")
+    add2(card2)
+
+    N.cfg.fakeKind = N.cfg.fakeKind or "Gamepass"
+    if not (N.cfg.fakeItem and N.itemByLabel[N.cfg.fakeItem]) then
+        N.cfg.fakeItem = KNOWN_LABELS[1]
+    end
+    local kindDropdown
+    kindDropdown = mk(content2, CreateDropdown, {
+        Options = { "Gamepass", "Product", "Bundle", "Asset/Purchase" },
+        Selected = N.cfg.fakeKind,
+        Callback = function(v) N.cfg.fakeKind = v end,
+    })
+    mk(content2, CreateDropdown, {
+        Options = KNOWN_LABELS,
+        Selected = N.cfg.fakeItem,
+        MaxVisible = 7,
+        Callback = function(v)
+            N.cfg.fakeItem = v
+            local it = N.itemByLabel[v]
+            if it then
+                N.cfg.fakeKind = it.kind
+                if kindDropdown then kindDropdown.Set(it.kind, true) end
+            end
+        end,
+    })
+    addButtonGrid(content2, {
+        { Text = "Enviar fake do item", Variant = "Primary", Icon = "check", Callback = function() fakeFromSelection() end },
+        { Text = "Repetir última detecção", Variant = "Secondary", Icon = "restore", Callback = function() fakeLastPrompt() end },
+    })
+    addCaption(content2, "O tipo (Gamepass/Product/Bundle) é ajustado automaticamente ao escolher um item conhecido; você pode sobrescrever no primeiro dropdown.")
+end
+
+--================================================================================
+-- ABA 8 — CONFIG
+--================================================================================
+Builders.Config = function(page, ctx)
+    local _, body1, add1 = ctx.Section({ Title = "Aparência", Subtitle = "NEONUI • TEMPO REAL" })
+    local card1, content1 = stackCard(body1, "Interface", "TEMA • GLOW • TRANSPARÊNCIA • ANIMAÇÕES")
+    add1(card1)
+
+    local themeDD = mk(content1, CreateDropdown, {
+        Options = GetThemeNames(), Selected = GetTheme(),
+        Callback = function(v) ApplySetting("Theme", v) end,
+    })
+    RegisterSettingControl("Theme", { Set = function(v) themeDD.Set(v, true) end })
+
+    local glow = mk(content1, CreateSlider, {
+        Label = "Intensidade do Glow", Description = "0% a 200% (100% = padrão)",
+        Min = 0, Max = 200, Step = 5, Unit = "%",
+        Value = math.floor((CONFIG.Settings.GlowIntensity or 1) * 100 + 0.5),
+        Callback = function(v) ApplySetting("GlowIntensity", v / 100) end,
+    })
+    RegisterSettingControl("GlowIntensity", {
+        Set = function(v) glow.Set(math.floor((tonumber(v) or 1) * 100 + 0.5), true) end,
+    })
+
+    local transp = mk(content1, CreateSlider, {
+        Label = "Transparência dos painéis", Description = "0% opaco a 80% translúcido",
+        Min = 0, Max = 80, Step = 2, Unit = "%",
+        Value = math.floor((CONFIG.Settings.PanelTransparency or 0) * 100 + 0.5),
+        Callback = function(v) ApplySetting("PanelTransparency", v / 100) end,
+    })
+    RegisterSettingControl("PanelTransparency", {
+        Set = function(v) transp.Set(math.floor((tonumber(v) or 0) * 100 + 0.5), true) end,
+    })
+
+    local aspd = mk(content1, CreateSlider, {
+        Label = "Velocidade das animações", Description = "25% a 300%",
+        Min = 25, Max = 300, Step = 5, Unit = "%",
+        Value = math.floor((CONFIG.Animations.Speed or 1) * 100 + 0.5),
+        Callback = function(v) ApplySetting("AnimationSpeed", v / 100) end,
+    })
+    RegisterSettingControl("AnimationSpeed", {
+        Set = function(v) aspd.Set(math.floor((tonumber(v) or 1) * 100 + 0.5), true) end,
+    })
+
+    local function settingToggle(key, text, desc, default)
+        local tg = mk(content1, CreateToggle, {
+            Text = text, Description = desc, Default = default == true,
+            Callback = function(on) ApplySetting(key, on) end,
+        })
+        RegisterSettingControl(key, { Set = function(v) tg.Set(v == true, true) end })
+        return tg
+    end
+    settingToggle("AnimationsEnabled", "Animações da interface", "Liga/desliga todos os tweens e transições", CONFIG.Animations.Enabled ~= false)
+    settingToggle("GlowEnabled", "Efeitos neon (glow)", "Auras, bordas e pulsos brilhantes", CONFIG.Animations.Glow ~= false)
+    settingToggle("Particles", "Partículas de fundo", "Partículas holográficas do dashboard", CONFIG.Animations.Particles ~= false)
+    settingToggle("NotificationsEnabled", "Notificações", "Apenas erros, sucessos raros e avisos de teleporte", CONFIG.Notifications.Enabled ~= false)
+
+    local _, body2, add2 = ctx.Section({ Title = "Sessão", Subtitle = "ENCERRAMENTO SEGURO" })
+    local card2, content2 = stackCard(body2, "Nebul4", "CLEANUP COMPLETO")
+    add2(card2)
+    mk(content2, CreateButton, {
+        Text = "Descarregar Nebul4", Variant = "Danger", Icon = "close",
+        Size = UDim2.new(1, 0, 0, 40),
+        Callback = function()
+            local api = _G.NeonUI
+            if api and api.Destroy then
+                api.Destroy()
+            else
+                DestroyUI()
+            end
+        end,
+    })
+    addCaption(content2, "Ao descarregar: ESP, Hitbox, Anti-Ragdoll, Anti-Blocker, AutoFarm, loops, hook __namecall, iluminação, zoom, velocidade e watermark são restaurados/desligados.")
+end
+
+return Nebul4
+end)()
 
 local API = nil
 
 local function Initialize()
     -- 1) ScreenGui raiz + camadas.
+    -- IgnoreGuiInset = false: o ScreenGui ocupa exatamente a área útil abaixo
+    -- da barra superior do Roblox (evita o deslocamento de 58px que escondia
+    -- o header e deixava uma faixa descoberta embaixo).
     Gui = New("ScreenGui", {
         Name = "NeonUI",
         ResetOnSpawn = false,
-        IgnoreGuiInset = true,
+        IgnoreGuiInset = false,
         ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
         DisplayOrder = 100,
         Parent = PlayerGui,
@@ -7830,6 +11450,26 @@ local function Initialize()
         ZIndex = 1,
         Parent = Gui,
     })
+
+    -- Bloqueador modal: TextButton invisível em TELA CHEIA, atrás do dashboard
+    -- (ZIndex 5 < 10) e acima do mundo do jogo. Absorve qualquer clique/toque
+    -- fora do painel, impedindo que o personagem se mova ou a câmera gire
+    -- (inclusive ao arrastar sliders). Fica oculto enquanto o painel está
+    -- minimizado, devolvendo o controle do jogo ao jogador.
+    InputBlocker = New("TextButton", {
+        Name = "InputBlocker",
+        BackgroundTransparency = 1,
+        Size = UDim2.fromScale(1, 1),
+        Position = UDim2.fromScale(0, 0),
+        BorderSizePixel = 0,
+        Active = true,
+        Text = "",
+        AutoButtonColor = false,
+        Selectable = false,
+        ZIndex = 5,
+        Parent = RootLayer,
+    })
+
     -- OverlayLayer fica acima de TUDO (inclusive loading e dashboard), pois é
     -- irmão do RootLayer no ScreenGui com ZIndex maior (ZIndexBehavior.Sibling).
     OverlayLayer = New("Frame", {
@@ -7840,40 +11480,79 @@ local function Initialize()
         Parent = Gui,
     })
 
-    -- 2) Viewport inicial + redimensionamento.
+    -- 2) Viewport = área útil real do ScreenGui (DPI + inset já aplicados).
     local camera = workspace.CurrentCamera
-    if camera then
+
+    local function readGuiSize()
+        if not Gui then
+            return nil
+        end
+        local abs = Gui.AbsoluteSize
+        if abs and abs.X > 0 and abs.Y > 0 then
+            return Vector2.new(abs.X, abs.Y)
+        end
+        return nil
+    end
+
+    local function applyViewport(size)
+        if not size or not State.Alive then
+            return
+        end
+        if State.Viewport.X ~= size.X or State.Viewport.Y ~= size.Y then
+            State.Viewport = size
+            UpdateLayout()
+        end
+    end
+
+    local function refreshViewportFromCamera()
+        if not camera then
+            return
+        end
+        local vs = camera.ViewportSize
+        if vs and vs.X > 0 and vs.Y > 0 then
+            applyViewport(Vector2.new(vs.X, vs.Y))
+        end
+    end
+
+    local function refreshViewportFromGui()
+        local size = readGuiSize()
+        if size then
+            applyViewport(size)
+        else
+            refreshViewportFromCamera()
+        end
+    end
+
+    -- Valor inicial: prioriza a área útil do ScreenGui; sem ela, câmera.
+    local initialGuiSize = readGuiSize()
+    if initialGuiSize then
+        State.Viewport = initialGuiSize
+    elseif camera then
         local vs = camera.ViewportSize
         if vs and vs.X > 0 and vs.Y > 0 then
             State.Viewport = Vector2.new(vs.X, vs.Y)
         end
+    end
+
+    if camera then
         Connect(camera:GetPropertyChangedSignal("ViewportSize"), function()
             if not State.Alive then
                 return
             end
-            local nvs = camera.ViewportSize
-            if nvs and nvs.X > 0 and nvs.Y > 0 then
-                State.Viewport = Vector2.new(nvs.X, nvs.Y)
-                UpdateLayout()
-            end
+            -- Preferência: AbsoluteSize do ScreenGui (área útil real). A câmera
+            -- só é usada como reserva quando o ScreenGui ainda não tem tamanho.
+            refreshViewportFromGui()
         end)
     end
     Connect(Gui:GetPropertyChangedSignal("AbsoluteSize"), function()
         if not State.Alive then
             return
         end
-        local cameraOk = camera and camera.ViewportSize and camera.ViewportSize.X > 0
-        local abs = Gui.AbsoluteSize
-        if (not cameraOk) and abs and abs.X > 0 and abs.Y > 0 then
-            if State.Viewport.X ~= abs.X or State.Viewport.Y ~= abs.Y then
-                State.Viewport = Vector2.new(abs.X, abs.Y)
-                UpdateLayout()
-            end
-        end
+        refreshViewportFromGui()
     end)
 
-    -- 3) Construção das camadas.
-    BuildBackground()
+    -- 3) Construção das camadas (o dashboard já cria os efeitos de fundo
+    -- internos, atrás do conteúdo, via BuildBackground).
     BuildDashboard()
     BuildTabSystem()
 
@@ -7903,6 +11582,18 @@ local function Initialize()
         GetThemes = GetThemeNames,
         SetTitle = SetTitle,
         SelectTab = SelectTab,
+        Minimize = function()
+            return SetMinimized(true)
+        end,
+        Restore = function()
+            return SetMinimized(false)
+        end,
+        ToggleMinimize = function()
+            return SetMinimized(not State.Minimized)
+        end,
+        IsMinimized = function()
+            return State.Minimized == true
+        end,
         ApplySetting = ApplySetting,
         RefreshLook = RefreshLook,
         Destroy = DestroyUI,
@@ -7914,6 +11605,9 @@ end
 
 if PlayerGui and State.Alive then
     Initialize()
+    if API and Nebul4 then
+        pcall(Nebul4.Start)
+    end
 end
 
 return API
